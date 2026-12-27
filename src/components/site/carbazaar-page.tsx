@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { CarbazaarProcess } from "@/components/site/carbazaar-process";
 
 /* The design half of the case study: animated IA, visual system, wireframes, screens, gallery, prototype */
 const CarbazaarCaseStudy = dynamic(
@@ -31,13 +32,6 @@ const TLDR: [string, string][] = [
   ["Outcome", "Shipped and used by dealers. Auctions from many sources, car requests and request tracking now live in one product, and admins set rules instead of updating every request by hand."],
 ];
 
-const PHASES: [string, string, string][] = [
-  ["Weeks 1–2", "Empathy", "User research, interviews, competitive analysis"],
-  ["Weeks 2–3", "Define", "Personas, empathy map, user journey"],
-  ["Weeks 3–4", "Ideate", "User flow, card sorting, information architecture"],
-  ["Weeks 4–6", "Design", "Wireframes, high-fidelity design, prototype"],
-  ["Weeks 5–6", "Test", "Feedback, conclusions, future concepts"],
-];
 
 const OBS: [number, string, string][] = [
   [90, "of participants search several auction sites by hand", "4/5 dealers · 5/5 admins"],
@@ -58,12 +52,138 @@ const COMP = {
   ] as [string, number[]][],
 };
 
-const QUOTES: [string, string][] = [
-  ["I need one place to find the best deals, not ten.", "Alexander Hoffman · senior manager, luxury dealership"],
-  ["I can’t compete if I don’t see the inventory first.", "Sofia Marchetti · independent dealer, Milan"],
-  ["Keeping inventory accurate across crawled sources is a nightmare.", "Marcus Weber · platform admin, auto auction group"],
-  ["Every unverified purchase is a liability for us.", "Elena Petrov · operations lead, EU auto exchange"],
+const PERSONAS = [
+  {
+    name: "Alexander Hoffman", age: 42, type: "Dealer",
+    role: "Senior Manager · Luxury Car Dealership",
+    quote: "I need one place to find the best deals, not ten.",
+    img: "https://randomuser.me/api/portraits/men/32.jpg",
+    tags: ["Detail-oriented", "Data-driven", "15+ yrs experience"],
+    pains: ["Fragmented auction platforms", "No granular search filters", "Delayed auction notifications", "No market trend insights"],
+    goals: ["One platform for all auctions", "Real-time alerts on matching cars", "Analytics for purchase decisions", "Expand inventory with rare finds"],
+  },
+  {
+    name: "Markus Engel", age: 38, type: "Dealer",
+    role: "Independent Luxury Car Dealer · Munich, Germany",
+    quote: "Every hour I spend searching across platforms is an hour I could spend closing deals.",
+    img: "https://randomuser.me/api/portraits/men/75.jpg",
+    tags: ["Analytical", "Results-driven", "12 yrs experience"],
+    pains: ["3–5 auction platforms with different interfaces", "Requests tracked in spreadsheets and email", "Misses time-sensitive auctions", "Can't verify vehicle history"],
+    goals: ["Sourcing from 8+ hours a week to under 3", "Real-time request and auction status", "Broader European inventory", "Bid with confidence on high-value cars"],
+  },
+  {
+    name: "Marcus Weber", age: 48, type: "Admin",
+    role: "Platform Admin · Auto Auction Group",
+    quote: "Keeping inventory accurate across crawled sources is a nightmare.",
+    img: "https://randomuser.me/api/portraits/men/52.jpg",
+    tags: ["Systematic", "Process-focused", "Tech-savvy"],
+    pains: ["Inconsistent crawled data formats", "Manual auction inventory management", "Hard to validate dealer credentials", "No automated request handling"],
+    goals: ["Automate auction creation from crawls", "Rule-based request management", "Streamlined dealer verification", "Consistent data across all sources"],
+  },
+  {
+    name: "Elena Petrov", age: 31, type: "Admin",
+    role: "Operations Lead · EU Auto Exchange",
+    quote: "Every unverified purchase is a liability for us.",
+    img: "https://randomuser.me/api/portraits/women/68.jpg",
+    tags: ["Risk-aware", "Compliance-focused", "Analytical"],
+    pains: ["Purchase validation is manual", "Dealer fraud risk", "No real-time inventory sync", "Reporting is time-consuming"],
+    goals: ["Automated purchase verification", "Trusted dealer scoring system", "Live inventory dashboard", "One-click compliance reports"],
+  },
 ];
+
+/* The original persona cards, in a carousel: two at a time on desktop, one on phones */
+function PersonaCarousel() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const [last, setLast] = useState(false);
+  const n = PERSONAS.length;
+  const go = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const k = Math.max(0, Math.min(n - 1, i));
+    const card = el.children[k] as HTMLElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: card.offsetLeft - (el.children[0] as HTMLElement).offsetLeft, behavior: reduce ? "auto" : "smooth" });
+  };
+  const onScroll = () => {
+    const el = ref.current;
+    if (!el) return;
+    const first = el.children[0] as HTMLElement;
+    const step = first.offsetWidth + 20;
+    const max = el.scrollWidth - el.clientWidth;
+    const end = el.scrollLeft >= max - 4;
+    setAt(end ? n - Math.round(el.clientWidth / step) : Math.round(el.scrollLeft / step));
+    setLast(end);
+  };
+  return (
+    <>
+      <div className="fc-nav" style={{ justifyContent: "flex-end", marginTop: 20 }}>
+        <span className="mono" aria-live="polite">{at + 1} / {n}</span>
+        <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous persona">←</button>
+        <button type="button" onClick={() => go(at + 1)} disabled={last} aria-label="Next persona">→</button>
+      </div>
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        tabIndex={0}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Personas"
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || !/^Arrow(Left|Right)$/.test(e.key)) return;
+          e.preventDefault();
+          go(at + (e.key === "ArrowRight" ? 1 : -1));
+        }}
+        className="mt-4 flex gap-5 overflow-x-auto snap-x snap-mandatory rounded-[32px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {PERSONAS.map((p, i) => (
+          <article
+            key={p.name}
+            aria-label={`${i + 1} of ${n}: ${p.name}`}
+            className="snap-start shrink-0 basis-[88%] md:basis-[calc(50%-10px)] bg-[var(--surface)] border border-[var(--line)] rounded-[32px] p-5 md:p-6"
+          >
+            <div className="flex gap-4 mb-4">
+              <div className="w-[90px] h-[90px] rounded-full bg-[var(--line)] overflow-hidden shrink-0">
+                <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                  <span className="text-base md:text-lg text-white">{p.name}, {p.age}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-[#F5F590]/10 text-[#F5F590] font-semibold">{p.type}</span>
+                </div>
+                <p className="!m-0 !mb-2 text-xs md:text-sm !text-[var(--text-3)]">{p.role}</p>
+                <p className="!m-0 text-xs md:text-sm !text-white/60 italic">&ldquo;{p.quote}&rdquo;</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {p.tags.map((t) => (
+                <span key={t} className="text-xs px-2.5 py-1 rounded-full border border-white/10 text-[var(--text-3)]">{t}</span>
+              ))}
+            </div>
+            <div className="flex gap-4">
+              {([["Pain points", p.pains], ["Goals", p.goals]] as const).map(([h, list], k) => (
+                <div key={h} className="flex-1 flex gap-4">
+                  {k === 1 && <div className="w-px bg-white/10 shrink-0" />}
+                  <div className="flex-1">
+                    <h4 className="!m-0 !mb-2 !text-xs md:!text-sm !font-bold text-white">{h}</h4>
+                    <ul className="space-y-1.5 list-none p-0 m-0">
+                      {list.map((x) => (
+                        <li key={x} className="flex items-start gap-2 text-xs leading-snug text-white/70">
+                          <span className="text-[#F5F590] mt-0.5 shrink-0" aria-hidden="true">&#9679;</span>
+                          {x}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
 
 const GOALS = [
   "Cut vehicle sourcing from 8+ hours a week to under 3 with one platform.",
@@ -113,15 +233,6 @@ const DECISIONS: { n: string; t: string; why: string; what: string; trade: strin
     img: "/media/cb-g-dashboard.webp",
     cap: "Admin dashboard",
   },
-  {
-    n: "04",
-    t: "Make high-value purchases feel safe",
-    why: "Half the people I interviewed couldn’t fully trust vehicle history and pricing data.",
-    what: "Every car has a detail page with general info, equipment and documents, sellers are verified, and purchases go through a verification step before they complete.",
-    trade: "More checks mean more steps, so verification happens in the background where it can, and the bid and Buy Now paths stay short.",
-    img: "/media/cb-car-details.webp",
-    cap: "Car details page: general info, equipment and documents (wireframe)",
-  },
 ];
 
 /* Content rises into place as it scrolls in, and sits still under reduced motion */
@@ -141,33 +252,6 @@ function Reveal({ children, delay = 0, className, style }: { children: React.Rea
   );
 }
 
-/* Phase cards with drifting lights and a border light that follows the cursor */
-function LitPhases() {
-  const ref = useRef<HTMLDivElement>(null);
-  const onMove = (e: React.PointerEvent) => {
-    const box = ref.current;
-    if (!box || e.pointerType === "touch") return;
-    box.classList.add("on");
-    for (const c of Array.from(box.children) as HTMLElement[]) {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      c.style.setProperty("--my", `${e.clientY - r.top}px`);
-    }
-  };
-  return (
-    <div ref={ref} className="phases lit" onPointerMove={onMove} onPointerLeave={() => ref.current?.classList.remove("on")}>
-      {PHASES.map(([n, t, d]) => (
-        <div key={t}>
-          <span className="lights" aria-hidden="true"><i /><i /></span>
-          <span className="ring" aria-hidden="true" />
-          <small>{n}</small>
-          <b>{t}</b>
-          <p>{d}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function CarbazaarPage() {
   const reduce = useReducedMotion();
@@ -212,22 +296,16 @@ export function CarbazaarPage() {
         </div>
       </section>
 
-      {/* ── Process ── */}
-      <section id="process" className="sec cs-sec" data-spec="case.process · 6 weeks · lights + cursor border">
-        <div className="w">
-          <h2 style={{ marginBottom: 8 }}>Six weeks, start to prototype</h2>
-          <p>Research and design overlapped, so testing started while the final screens were still in progress.</p>
-          <Reveal><LitPhases /></Reveal>
-        </div>
-      </section>
+      {/* ── Process: the original phase cards, the flowing pattern and a magnifying glass ── */}
+      <CarbazaarProcess />
 
       {/* ── Research ── */}
       <section id="research" className="sec cs-sec" data-spec="case.research · bars + audit">
-        <div className="w two">
-          <h2>What research told me</h2>
+        <div className="w">
+          <h2 style={{ marginBottom: 16 }}>What research told me</h2>
           <div>
-            <p>I ran 10 interviews, 45 minutes each: 5 active dealers and 5 platform admins. Each person walked me through how they find and buy cars today, which tools they use and where they get stuck.</p>
-            <p>The same five problems came up again and again. They decided what we built first:</p>
+            <p style={{ maxWidth: "none" }}>I ran 10 interviews, 45 minutes each: 5 active dealers and 5 platform admins. Each person walked me through how they find and buy cars today, which tools they use and where they get stuck.</p>
+            <p style={{ maxWidth: "none" }}>The same five problems came up again and again. They decided what we built first:</p>
             <div className="obs">
               {OBS.map(([p, t, g], i) => (
                 <div key={t}>
@@ -248,7 +326,8 @@ export function CarbazaarPage() {
                 </div>
               ))}
             </div>
-            <p style={{ marginTop: 28 }}>
+            <h3 style={{ marginTop: 56 }}>Competitor audit</h3>
+            <p style={{ maxWidth: "none" }}>
               A competitor audit showed the gap. <b>Auto1</b> offers vehicle history and <b>Copart</b> offers auction management, but neither lets dealers request a car or pulls auctions in from other sources.
             </p>
             <div className="tbl-wrap" style={{ marginTop: 12 }}>
@@ -276,15 +355,9 @@ export function CarbazaarPage() {
       <section id="who" className="sec cs-sec" data-spec="case.personas · quotes + primary + empathy">
         <div className="w">
           <h2 style={{ marginBottom: 12 }}>Who I designed for</h2>
-          <p>Dealers want speed and choice. Admins want data they can trust. Four people, in their own words:</p>
-          <div className="quote-grid">
-            {QUOTES.map(([q, w], i) => (
-              <Reveal key={w} delay={i * 0.06}>
-                <q>{q}</q>
-                <span>{w}</span>
-              </Reveal>
-            ))}
-          </div>
+          <p>Dealers want speed and choice. Admins want data they can trust. Four proto-personas from the interviews, with Markus as the primary one:</p>
+          <PersonaCarousel />
+
           <Reveal className="primary-persona">
             <div className="pp-head">
               <span className="tag">Primary persona</span>
@@ -309,10 +382,10 @@ export function CarbazaarPage() {
         </div>
       </section>
 
-      {/* ── Four design decisions ── */}
+      {/* ── Three design decisions ── */}
       <section id="decisions" className="sec cs-sec" data-spec="case.decisions · 4 with screens">
         <div className="w">
-          <h2 style={{ marginBottom: 8 }}>Four design decisions</h2>
+          <h2 style={{ marginBottom: 8 }}>Three design decisions</h2>
           <p>Each one answers a finding from research.</p>
           <div>
             {DECISIONS.map((d) => (

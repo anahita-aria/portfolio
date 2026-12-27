@@ -51,6 +51,7 @@ export function CaseStudyToc({ sections, accent = "var(--accent)" }: Props) {
   return (
     <nav
       aria-label="Case study sections"
+      data-lens="hide"
       className="hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-3 py-4"
     >
       {sections.map(({ id, label }) => {

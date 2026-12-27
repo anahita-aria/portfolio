@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CONTACT } from "@/data/site";
+import { PageMagnifier } from "@/components/site/page-magnifier";
 
 /* ── Shared site state: X-ray mode and the hidden details people can find ── */
 const TOTAL_FINDS = 5;
@@ -138,6 +139,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <SiteFooter />
       </div>
       {/* Outside .pf: its container query would trap a fixed element */}
+      <PageMagnifier />
       <div className="pf-toast" role="status" aria-live="polite" hidden={!toast}>
         {toast}
       </div>

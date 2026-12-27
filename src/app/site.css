@@ -469,3 +469,16 @@
 
 .pf-toast{position:fixed;right:24px;top:24px;z-index:80;max-width:280px;background:var(--invert);color:var(--invert-ink);font:13px/1.4 var(--font-sans);border-radius:12px;padding:10px 14px;animation:rise .4s ease-out;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.pf-toast{animation:none}}
+
+/* Page magnifier: rests in the corner, follows the cursor once picked up */
+.pf-mag-dock{position:fixed;right:28px;bottom:28px;z-index:70;display:flex;align-items:center;gap:10px;flex-direction:row-reverse;padding:0;border:0;background:none;cursor:grab;transform:rotate(-12deg);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.pf-mag-dock:hover,.pf-mag-dock:focus-visible{transform:rotate(-4deg) scale(1.08)}
+.pf-mag-dock:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:999px}
+.pf-mag-tip{transform:rotate(12deg);font:11px var(--font-mono);background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:3px 7px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.pf-mag-dock:hover .pf-mag-tip,.pf-mag-dock:focus-visible .pf-mag-tip{opacity:1}
+.pf-mag-lens{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.pf-mag-putback{position:fixed;right:28px;bottom:28px;z-index:91;border:1px solid var(--line-2);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 16px;font:500 13px var(--font-sans);cursor:pointer}
+.pf-mag-putback:hover{background:var(--invert);color:var(--invert-ink)}
+.pf-mag-putback span{color:var(--text-3)}
+.pf-mag-putback:hover span{color:inherit}
+@media (prefers-reduced-motion:reduce){.pf-mag-dock,.pf-mag-tip{transition:none}}
