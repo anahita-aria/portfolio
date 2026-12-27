@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portfolio site prototype</title>
+<meta name="claude:search" content="Clickable prototype of a product designer's portfolio website: home, work, about, contact and full case studies, including DeFi and car auction projects. Pages switch between desktop and mobile widths and dark and light themes, with a side menu to jump to any section. Case studies show personas with floating portrait bubbles, tables, videos and screens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens: one set, two themes ---------- */
+:root{
+  --font-display:'Space Grotesk',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --r-sm:10px; --r-md:16px; --r-lg:24px; --r-pill:999px;
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B0B0D; --bg-2:#111114; --surface:#16161A; --surface-2:#1E1E23; --line:#2A2A30; --line-2:#3A3A41;
+  --text:#F2F2EF; --text-2:#B4B3AD; --text-3:#8E8D87; --accent:#5B84FF; --accent-ink:#0B0B0D; --accent-soft:rgba(91,132,255,.16);
+  --invert:#F2F2EF; --invert-ink:#0B0B0D; --grid:rgba(255,255,255,.035); --ok:#3DDC84; --warm:#F0A36B;
+  --slot-a:#18203A; --slot-b:#211B33; --slot-c:#16271E; --slot-d:#2A2216; --slot-ink:#9DB0E8;
+}
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F2F2EF; --bg-2:#F7F7F4; --surface:#FFFFFF; --surface-2:#E9E8E3; --line:#DCDBD6; --line-2:#C9C8C2;
+  --text:#111111; --text-2:#3C3B37; --text-3:#5F5E58; --accent:#2457F5; --accent-ink:#FFFFFF; --accent-soft:#E6ECFF;
+  --invert:#111111; --invert-ink:#F2F2EF; --grid:rgba(17,17,17,.04); --ok:#178A4C; --warm:#C2410C;
+  --slot-a:#DCE3F7; --slot-b:#E3DDF0; --slot-c:#DDEBE2; --slot-d:#F0E6D2; --slot-ink:#3A4E8C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font-body)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.mono{font-family:var(--font-mono)}
+
+/* ---------- prototype chrome ---------- */
+#app{display:flex;min-height:100vh}
+#nav{position:fixed;inset:0 auto 0 0;z-index:50;width:290px;max-width:86vw;display:flex;flex-direction:column;background:var(--bg-2);border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .2s}
+#nav.is-open{transform:none}
+@media (min-width:1024px){#nav{position:sticky;top:0;height:100vh;transform:none;transition:none;flex-shrink:0}}
+.nav-head{display:flex;align-items:center;gap:12px;padding:20px 20px 14px}
+.brand-dot{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font:700 15px var(--font-display)}
+.nav-head p{margin:0}
+.nav-close{margin-left:auto;width:36px;height:36px;border-radius:999px;border:0;background:var(--surface-2);cursor:pointer}
+@media (min-width:1024px){.nav-close{display:none}}
+.search{margin:0 16px 10px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 12px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:14px}
+#toc{flex:1;overflow-y:auto;padding:0 12px 24px;scrollbar-width:none}
+.toc-g{margin-top:16px}
+.toc-g>p{margin:0;padding:0 8px 4px;font:500 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3);display:flex;justify-content:space-between}
+.toc-a{display:flex;justify-content:space-between;gap:8px;padding:9px 8px;border-radius:10px;text-decoration:none;font-size:14px;color:var(--text-2)}
+.toc-a:hover{background:var(--surface-2)}
+.toc-a[aria-current]{background:var(--accent-soft);color:var(--text)}
+.toc-a .cnt{color:var(--text-3);font:12px var(--font-mono)}
+.nav-foot{border-top:1px solid var(--line);padding:12px 20px;font-size:12px;color:var(--text-3)}
+#scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55)}
+@media (min-width:1024px){#scrim{display:none!important}}
+.main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+@media (min-width:1024px){.topbar{padding:10px 32px}}
+.nav-open{border:0;border-radius:999px;background:var(--surface-2);padding:8px 14px;cursor:pointer;font-size:13px}
+@media (min-width:1024px){.nav-open{display:none}}
+#crumb{flex:1;min-width:0;margin:0;font-size:13px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 12px;min-height:32px;font-size:13px;cursor:pointer;color:var(--text-2)}
+.seg button[aria-pressed="true"]{background:var(--invert);color:var(--invert-ink)}
+.pane-head{padding:32px 16px 0}
+@media (min-width:1024px){.pane-head{padding:32px 32px 0}}
+.eyebrow{margin:0;font:500 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.pane-head h1{margin:6px 0 0;font:600 30px/1.15 var(--font-display);letter-spacing:-.02em;text-wrap:balance}
+.pane-head .desc{margin:8px 0 0;max-width:70ch;color:var(--text-2);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:12px;text-decoration:none;color:var(--text-2);cursor:pointer}
+.chip:hover{color:var(--text);border-color:var(--line-2)}
+.chip code{font:11px var(--font-mono);color:var(--text-3)}
+.cmt-btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--text-2)}
+.stage-wrap{padding:24px 16px 96px}
+@media (min-width:1024px){.stage-wrap{padding:24px 32px 96px}}
+.frame{margin:0 auto;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:0 40px 80px -40px rgba(0,0,0,.6);transition:max-width .3s}
+.frame.desktop{max-width:1440px}
+.frame.mobile{max-width:390px;border-radius:40px;border:10px solid #000;box-shadow:0 0 0 1px var(--line-2),0 40px 80px -40px rgba(0,0,0,.6)}
+.frame-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+.frame.mobile .frame-bar{display:none}
+.frame-bar i{width:9px;height:9px;border-radius:9px;background:var(--line-2)}
+.frame-bar span{margin:0 auto;font:11px var(--font-mono);color:var(--text-3);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 14px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1440px;margin:32px auto 0}
+.pager a{border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none}
+.pager a:hover{background:var(--surface)}
+.pager small{display:block;color:var(--text-3);font-size:12px}
+.pager b{font-weight:500}
+body.commenting .site *{cursor:crosshair}
+body.commenting .site [data-sec]:hover{outline:1px dashed var(--accent);outline-offset:-1px}
+.ov-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:24px 16px 96px}
+@media (min-width:1024px){.ov-grid{padding:24px 32px 96px}}
+.ov-card{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--surface);text-decoration:none}
+.ov-card:hover{border-color:var(--line-2)}
+.ov-card b{font:600 18px var(--font-display)}
+.ov-card small{color:var(--text-3);font:12px var(--font-mono)}
+.ov-card p{margin:0;color:var(--text-2);font-size:13px}
+.note{max-width:75ch;margin:16px 0 0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);font-size:13px;color:var(--text-2)}
+.note b{color:var(--text)}
+
+/* ---------- the website ---------- */
+.site{container-type:inline-size;position:relative;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow:hidden}
+.site .paper{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
+.w{max-width:1320px;margin:0 auto;padding:0 40px}
+@container (max-width:700px){.w{padding:0 20px}}
+.s-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{font:600 22px var(--font-display);letter-spacing:-.02em;text-decoration:none}
+.logo b{color:var(--accent)}
+.s-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.s-links a{display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;text-decoration:none;color:var(--text-2)}
+.s-links a:hover,.s-links a[aria-current]{color:var(--text)}
+@container (max-width:700px){.s-links .hide-sm,.s-nav .hide-sm,.s-links [data-counter]{display:none}.xray-btn .xl{display:none}.xray-btn{padding:0 12px}}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 20px;border-radius:999px;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;background:transparent}
+.btn .ar{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.btn-solid{background:var(--invert);color:var(--invert-ink)}
+.btn-line{border-color:var(--line-2);background:var(--surface);color:var(--text)}
+.btn-line .ar{background:var(--surface-2);color:var(--text)}
+.btn-sm{min-height:40px;font-size:14px;padding-left:16px}
+.btn-sm .ar{width:30px;height:30px}
+.xray-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:14px}
+.xray-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.found{display:inline-flex;align-items:center;gap:8px;font:12px var(--font-mono);color:var(--text-2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface)}
+.found i{width:8px;height:8px;border-radius:9px;border:1.5px solid var(--accent)}
+.found.all i{background:var(--accent)}
+.toast{position:absolute;right:24px;top:84px;z-index:5;max-width:280px;background:var(--invert);color:var(--invert-ink);font-size:13px;border-radius:12px;padding:10px 14px;animation:rise .4s ease-out}
+.find{position:absolute;width:44px;height:44px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;z-index:2}
+.find span{width:8px;height:8px;border-radius:9px;background:var(--text-3);box-shadow:0 0 0 4px color-mix(in srgb,var(--text-3) 20%,transparent);transition:transform .2s}
+.find:hover span{transform:scale(1.6)}
+.find.got span{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tag{font:500 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.h-xl{margin:0;font:600 clamp(56px,9.2cqi,132px)/.92 var(--font-display);letter-spacing:-.05em}
+.h-lg{margin:0;font:600 clamp(36px,5cqi,72px)/1 var(--font-display);letter-spacing:-.045em}
+.h-md{margin:0;font:600 clamp(28px,3.8cqi,56px)/1.06 var(--font-display);letter-spacing:-.035em}
+.lead{font-size:clamp(17px,1.5cqi,20px);line-height:1.55;color:var(--text-2);margin:0}
+.muted{color:var(--text-3)}
+.sec{position:relative}
+.site.xray [data-spec]{outline:1px dashed var(--accent);outline-offset:-1px}
+.site.xray [data-spec]::after{content:attr(data-spec);position:absolute;left:12px;top:8px;z-index:6;font:11px var(--font-mono);color:#fff;background:var(--accent);padding:2px 8px;border-radius:3px;pointer-events:none}
+.side-tag{position:absolute;right:12px;top:24px;display:flex;align-items:center;gap:8px;font:11px var(--font-mono);color:var(--text-2)}
+.side-tag span{border:1px solid var(--line-2);background:var(--surface);border-radius:4px;padding:3px 7px}
+.side-tag i{width:8px;height:8px;border-radius:9px;background:var(--accent);animation:pulse 1.8s ease-in-out infinite}
+@container (max-width:900px){.side-tag{display:none}}
+.ruler{position:absolute;left:0;top:0;bottom:0;width:36px;border-right:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line-2) 0 1px,transparent 1px 16px);background-size:10px 100%;background-repeat:repeat-y;background-position:right top;pointer-events:none}
+.ruler::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(to bottom,var(--text-3) 0 1px,transparent 1px 64px);background-size:100% 100%;opacity:.5}
+@container (max-width:900px){.ruler{display:none}}
+.with-ruler{padding-left:36px}
+@container (max-width:900px){.with-ruler{padding-left:0}}
+
+/* hero */
+.hero{padding:8px 0 64px}
+.hero-top{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:24px 40px}
+.hero-copy{width:400px;max-width:100%;display:flex;flex-direction:column;gap:24px;padding-bottom:12px}
+.hero-copy .row{display:flex;flex-wrap:wrap;gap:12px}
+.h1-wrap{position:relative;margin-top:16px}
+.lens{position:absolute;left:38%;top:50%;width:230px;height:230px;margin-top:-90px;pointer-events:none;animation:lens 9s ease-in-out infinite}
+.lens .disc{position:absolute;inset:0;border-radius:999px;background:#fff;mix-blend-mode:difference}
+.lens .grid{position:absolute;inset:0;border-radius:999px;background-image:linear-gradient(rgba(127,127,127,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.25) 1px,transparent 1px);background-size:14px 14px}
+.lens .ring{position:absolute;inset:-14px;width:258px;height:258px;animation:spin 40s linear infinite}
+.lens .hl,.lens .vl{position:absolute;background:var(--accent)}
+.lens .hl{left:0;right:0;top:50%;height:1px}.lens .vl{top:0;bottom:0;left:50%;width:1px}
+.lens .lab{position:absolute;left:30px;top:48px;font:11px var(--font-mono);color:#fff;background:var(--accent);padding:2px 6px;border-radius:2px}
+.lens .xy{position:absolute;left:70px;bottom:32px;font:11px var(--font-mono);color:var(--accent)}
+@container (max-width:700px){.lens{width:150px;height:150px;margin-top:-60px}.lens .ring{width:178px;height:178px}.lens .lab{display:none}}
+
+/* the 3D object: real CSS 3D, tilts with the pointer and spreads on hover */
+.obj{position:relative;width:460px;max-width:100%;aspect-ratio:1/1;perspective:1400px;cursor:grab}
+@container (max-width:700px){.obj{width:300px;margin:0 auto}}
+.obj-3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,56deg)) rotateZ(var(--rz,-40deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.slab{position:absolute;inset:22%;border-radius:22px;transform-style:preserve-3d;transform:translateZ(var(--z));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.obj:hover .slab,.obj.spread .slab{transform:translateZ(calc(var(--z) * 1.7))}
+.slab .float{position:absolute;inset:0;transform-style:preserve-3d;animation:bob 6s ease-in-out infinite;animation-delay:var(--d)}
+.slab .face{position:absolute;inset:0;border-radius:22px;padding:9%;display:flex;flex-direction:column;gap:6%;overflow:hidden}
+.slab .edge{position:absolute;inset:0;border-radius:22px;transform:translateZ(-12px)}
+.s-live .face{background:linear-gradient(135deg,#2A2A2E,#0C0C0E);border:1px solid #3A3A41}
+.s-live .edge{background:#050506}
+.s-code .face{background:linear-gradient(135deg,#FFFFFF,#E2E1DB)}
+.s-code .edge{background:#A9A8A2}
+.s-design .face{background:linear-gradient(135deg,rgba(201,214,255,.92),rgba(91,132,255,.75));border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 0 40px rgba(255,255,255,.25)}
+.s-design .edge{background:#1B3FB8;opacity:.85}
+.obj-shadow{position:absolute;inset:26%;border-radius:40px;transform:translateZ(-60px);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);filter:blur(14px)}
+.bar{height:6%;border-radius:4px}
+.obj-label{position:absolute;right:-4px;display:flex;align-items:center;gap:8px;font:11px var(--font-mono);color:var(--text-2)}
+.obj-label i{width:28px;height:1px;background:currentColor}
+.orb{position:absolute;right:16%;top:6%;width:40px;height:40px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#fff,#7E9CFB 30%,#1238B8);box-shadow:0 10px 30px rgba(36,87,245,.45);animation:orbit 7s ease-in-out infinite}
+
+/* stats */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
+.stats .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding-top:28px;padding-bottom:28px}
+.stat b{display:block;font:600 40px/1.1 var(--font-display);letter-spacing:-.03em}
+.stat span{font:12px var(--font-mono);color:var(--text-3)}
+
+/* build */
+.build{padding:112px 0 96px}
+.build-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:40px}
+.progress{text-align:right}
+.progress b{display:block;font:600 72px/1 var(--font-display);letter-spacing:-.04em;color:var(--text-3)}
+.progress small{font:12px var(--font-mono);color:var(--text-3)}
+.bench{border:1px solid var(--line);border-radius:24px;background:var(--surface);overflow:hidden}
+.bench-stage{position:relative;min-height:460px;display:grid;place-items:center;padding:48px 24px}
+.bench-foot{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;padding:20px 24px;border-top:1px solid var(--line)}
+.bench-foot h3{margin:4px 0;font:600 28px var(--font-display);letter-spacing:-.02em}
+.bench-foot p{margin:0;max-width:520px;color:var(--text-2)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.steps button.n{min-width:44px;height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font:500 13px var(--font-mono);cursor:pointer}
+.steps button.n.done{background:var(--accent-soft)}
+.steps button.n[aria-current]{background:var(--invert);color:var(--invert-ink);border-color:var(--invert)}
+.step-view.mini-browser{display:block}
+.step-view{animation:rise .45s ease-out;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center}
+.swatch{width:160px;height:160px;border-radius:999px;background:var(--accent);box-shadow:inset -18px -22px 40px rgba(0,0,0,.3),inset 14px 14px 30px rgba(255,255,255,.25)}
+.spec{font:12px var(--font-mono);color:var(--text-3);display:flex;flex-direction:column;gap:8px}
+.spec b{color:var(--text);font-weight:500}
+.sp-row{display:flex;align-items:center;gap:12px}
+.sp-row span:first-child{width:44px}
+.sp-row i{height:12px;background:var(--warm);opacity:.8;border-radius:2px}
+.ann{position:absolute;font:11px var(--font-mono);color:var(--warm)}
+.ann-blue{color:#fff;background:var(--accent);padding:2px 6px;border-radius:2px}
+.mini-browser{width:680px;max-width:100%;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--bg)}
+.mini-browser .top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mini-browser .top i{width:8px;height:8px;border-radius:9px;background:var(--line-2)}
+.mini-browser .top span{margin-left:auto;font:11px var(--font-mono);color:var(--accent)}
+.cols12{position:relative;height:320px;margin:0 24px;background-image:repeating-linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent) 0 calc(100%/12 - 10px),transparent calc(100%/12 - 10px) calc(100%/12))}
+.wn-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.wn-card .new{align-self:flex-start;font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:3px 9px}
+.wn-card b{font-size:16px}
+.wn-card p{margin:0;font-size:13px;color:var(--text-2)}
+.wn-card .try{align-self:flex-start;font-size:13px;font-weight:600;background:var(--invert);color:var(--invert-ink);border-radius:10px;padding:9px 14px}
+.code{width:460px;max-width:100%;background:#0E0E10;border:1px solid #26262B;border-radius:14px;padding:18px 20px;font:13px/1.8 var(--font-mono);color:#D6D5CF}
+.code .k{color:#7E9CFB}.code .a{color:#F0A36B}.code .v{color:#9FE0B5}.code .c{color:#6B6B72}
+.checks{display:flex;flex-direction:column;gap:12px;font-size:14px}
+.checks div{display:flex;align-items:center;gap:10px}
+
+/* stance */
+.stance{padding:64px 0 112px}
+.stance .h-md span{color:var(--text-3)}
+.principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:32px;margin-top:64px;position:relative}
+.principles div{border-top:1px solid var(--line-2);padding-top:20px;display:flex;flex-direction:column;gap:10px}
+.principles b{font:600 21px/1.25 var(--font-display);letter-spacing:-.015em}
+.principles p{margin:0;color:var(--text-2);font-size:15px}
+
+/* work cards */
+.work{padding:0 0 112px}
+.sec-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:40px}
+.link-ar{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-size:15px}
+.case{position:relative;display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:24px;background:var(--surface);overflow:hidden;text-decoration:none;transition:transform .35s,box-shadow .35s}
+.case:hover{transform:translateY(-4px);box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.case .txt{flex:1 1 340px;max-width:480px;padding:40px;display:flex;flex-direction:column;gap:16px}
+@container (max-width:700px){.case .txt{padding:24px}}
+.case .meta{font:12px var(--font-mono);color:var(--text-3)}
+.case .t{font:600 30px/1.12 var(--font-display);letter-spacing:-.025em}
+.case .d{font-size:16px;color:var(--text-2);margin:0}
+.metrics{display:flex;flex-wrap:wrap;gap:24px}
+.metrics div b{display:block;font:600 26px var(--font-display)}
+.metrics div span{font:11px var(--font-mono);color:var(--text-3)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.tags span{font-size:13px;border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;color:var(--text-2)}
+.go{display:inline-flex;align-items:center;gap:12px;font-weight:600}
+.go i{display:grid;place-items:center;width:32px;height:32px;border-radius:99px;background:var(--invert);color:var(--invert-ink);font-style:normal}
+.case .pic{flex:1 1 420px;min-height:380px}
+.slot{display:grid;place-items:center;text-align:center;padding:16px;font-size:13px;color:var(--slot-ink);border:1px dashed color-mix(in srgb,var(--slot-ink) 40%,transparent)}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+@container (max-width:700px){.case-grid{grid-template-columns:1fr}}
+.case.v{flex-direction:column}
+.case.v .pic{flex:none;min-height:280px}
+.case.v .txt{max-width:none;padding:28px}
+.case.v .t{font-size:24px}
+
+/* tools */
+.tools{padding:0 0 112px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.tool{display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line);min-height:250px;transition:transform .35s}
+.tool:hover{transform:translateY(-4px)}
+.tool .f{font:12px var(--font-mono);color:var(--accent)}
+.tool b{font:600 23px/1.2 var(--font-display);letter-spacing:-.015em}
+.tool p{margin:0;color:var(--text-2);font-size:15px}
+.tool small{margin-top:auto;font:12px var(--font-mono);color:var(--text-3)}
+
+/* about + footer */
+.about{padding:0 0 112px}
+.about-row{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.portrait{flex:0 1 360px;width:360px;max-width:100%;aspect-ratio:4/5;border-radius:24px;background:var(--surface-2)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.facts div{border-top:1px solid var(--line-2);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.facts span{font:12px var(--font-mono);color:var(--text-3)}
+.foot{background:#050506;color:#F2F2EF;border-top:1px solid var(--line)}
+[data-theme="light"] .foot{background:#0E0E10}
+.foot .w{padding-top:96px;padding-bottom:36px;display:flex;flex-direction:column;gap:56px}
+.foot-top{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between}
+.foot h2{margin:0;font:600 clamp(48px,7.4cqi,108px)/.95 var(--font-display);letter-spacing:-.05em}
+.foot h2 b{color:#5B84FF}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3A3A3F;text-decoration:none;font-size:14px;color:#F2F2EF}
+.pills a:hover{border-color:#F2F2EF}
+.mail{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 6px 0 22px;border-radius:999px;background:#F2F2EF;color:#111;font-weight:500;text-decoration:none}
+.mail i{display:grid;place-items:center;width:38px;height:38px;border-radius:99px;background:#2457F5;color:#fff;font-style:normal}
+.foot-bot{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font:12px var(--font-mono);color:#A9A7A0;border-top:1px solid #2E2E2B;padding-top:20px}
+
+/* inner pages */
+.page-hero{padding:56px 0 48px}
+.page-hero .lead{max-width:640px;margin-top:20px}
+.facts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line);padding:20px 0;margin:40px 0}
+.facts-row div{display:flex;flex-direction:column;gap:6px}
+.facts-row span{font:11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
+.hero-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.hero-split .h-lg{font-size:clamp(36px,4cqi,56px);line-height:1.04}
+.hero-split .shot{margin:0}
+@container (max-width:900px){.hero-split{grid-template-columns:minmax(0,1fr);gap:32px}}
+.proto-demo{display:flex;flex-direction:column;align-items:center;gap:32px;margin-top:64px}
+.laptop{width:min(100%,960px)}
+.laptop .screen{width:84%;margin:0 auto;padding:10px 10px 18px;background:#0B0B0D;border:2px solid #4A4B50;border-bottom:0;border-radius:18px 18px 0 0}
+.laptop video{display:block;width:100%;aspect-ratio:1174/766;object-fit:cover;border-radius:6px;background:#141416}
+.laptop i{display:block;height:18px;border-radius:0 0 40px 40px/0 0 16px 16px;background:linear-gradient(#5A5B60,#2A2B2F);position:relative}
+.laptop i::after{content:"";position:absolute;left:50%;top:0;width:15%;height:8px;transform:translateX(-50%);border-radius:0 0 8px 8px;background:#232428}
+.ov-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center}
+.ov-split .proto-demo{margin-top:0}
+@container (max-width:900px){.ov-split{grid-template-columns:minmax(0,1fr);gap:40px}}
+@container (max-width:700px){.proto-demo{margin-top:40px;gap:24px}.laptop .screen{padding:5px 5px 9px;border-radius:10px 10px 0 0}.laptop i{height:9px}.laptop i::after{height:4px}}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.results div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.results b{display:block;font:600 34px/1.1 var(--font-display);letter-spacing:-.03em}
+.results span{font-size:13px;color:var(--text-2)}
+.cs-sec{padding:64px 0;border-top:1px solid var(--line)}
+.cs-sec .two{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:40px}
+@container (max-width:800px){.cs-sec .two{grid-template-columns:1fr;gap:16px}}
+.cs-sec h2{margin:0;font:600 32px/1.1 var(--font-display);letter-spacing:-.025em}
+.cs-sec p{margin:0 0 14px;color:var(--text-2);max-width:68ch}
+.cs-sec p b{color:var(--text)}
+.quote{border-left:2px solid var(--accent);padding:4px 0 4px 16px;font:500 20px/1.4 var(--font-display);color:var(--text)}
+.decision{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:28px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:14px}
+@container (max-width:800px){.decision{grid-template-columns:1fr;gap:10px}}
+.decision small{font:12px var(--font-mono);color:var(--accent)}
+.decision h3{margin:6px 0 0;font:600 20px/1.25 var(--font-display)}
+.decision p{margin:0 0 10px;font-size:15px}
+.decision .to{font-size:13px;color:var(--text-3)}
+.decision .to b{color:var(--text-2)}
+table.ba{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+table.ba th{text-align:left;background:var(--surface-2);padding:12px 16px;font-weight:600}
+table.ba td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top;color:var(--text-2)}
+table.ba td:first-child{color:var(--text);font-weight:500}
+.tbl-wrap{overflow-x:auto}
+.next-cs{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--surface-2);border-radius:24px;padding:32px 40px;text-decoration:none;margin-bottom:96px}
+.next-cs b{font:600 clamp(22px,2.6cqi,34px) var(--font-display);letter-spacing:-.02em}
+.draft{display:inline-flex;gap:8px;align-items:center;font:12px var(--font-mono);color:var(--warm);border:1px solid color-mix(in srgb,var(--warm) 50%,transparent);border-radius:999px;padding:4px 12px}
+.more-list{border-top:1px solid var(--line)}
+.more-list div{display:grid;grid-template-columns:2fr 2fr 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+@container (max-width:700px){.more-list div{grid-template-columns:1fr}}
+.more-list span{color:var(--text-2)}
+.timeline > div{display:grid;grid-template-columns:160px 1fr;gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+@container (max-width:700px){.timeline > div{grid-template-columns:1fr;gap:4px}}
+.timeline b{font:600 20px var(--font-display)}
+.timeline span{font:12px var(--font-mono);color:var(--text-3)}
+.timeline p{margin:4px 0 0;color:var(--text-2)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.filter button{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-size:14px;color:var(--text-2)}
+.filter button[aria-pressed="true"]{background:var(--invert);color:var(--invert-ink);border-color:var(--invert)}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:48px}
+.contact-grid a,.contact-grid div{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:18px;padding:22px;text-decoration:none;background:var(--surface)}
+.contact-grid a:hover{border-color:var(--line-2)}
+.contact-grid span{font:12px var(--font-mono);color:var(--text-3)}
+.contact-grid b{font:600 20px var(--font-display)}
+
+/* rich case-study parts */
+.shot{margin:24px 0 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--surface)}
+.shot img,.shot video{display:block;width:100%;height:auto}
+.shot figcaption{padding:10px 16px;font:12px var(--font-mono);color:var(--text-3);border-top:1px solid var(--line)}
+.ticks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ticks li{position:relative;padding-left:26px;color:var(--text-2)}
+.ticks li::before{content:"";position:absolute;left:0;top:8px;width:12px;height:6px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.ticks.warn li::before{width:10px;height:2px;border:0;background:var(--warm);transform:none;top:11px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:32px;align-items:start}
+@container (max-width:700px){.pair{grid-template-columns:1fr}}
+/* flow carousel */
+.fc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.cs-sec .fc-head p{margin:12px 0 0;max-width:none}
+.fc-nav{display:flex;align-items:center;gap:8px;flex:none}
+.fc-nav span{font-size:13px;color:var(--text-3);margin-right:8px}
+.fc-nav button{width:44px;height:44px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer;font-size:17px}
+.fc-nav button:not(:disabled):hover{background:var(--invert);color:var(--invert-ink)}
+.fc-nav button:disabled{opacity:.35;cursor:default}
+.fc{display:flex;gap:16px;margin-top:28px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.fc::-webkit-scrollbar{display:none}
+.fc-slide{flex:0 0 calc(100% - 72px);min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:40px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:40px}
+.fc-slide:last-child{scroll-snap-align:end}
+.fc-slide.stack{grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+.cs-sec .fc-slide.stack .fc-copy p{margin:0;max-width:none}
+.fc-copy .mono{font-size:12px;color:var(--accent)}
+.cs-sec .fc-copy h3{margin:10px 0 14px;font-size:30px;line-height:1.12;letter-spacing:-.02em}
+.fc-copy .btn{margin-top:14px}
+.fc-stage.shot{margin:0}
+.fc-stage.shot img{width:auto;max-width:100%;max-height:560px;margin:0 auto}
+.fc-stage svg{display:block;width:100%;max-width:620px;height:auto;margin:0 auto;font-family:var(--font-body)}
+.fl-e{fill:none;stroke:var(--line-2);stroke-width:1.6}
+.fl-p{fill:none;stroke:#3FBFA8;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:18 200;stroke-dashoffset:18;animation:fl-run 3.6s linear infinite;filter:drop-shadow(0 0 5px rgba(63,191,168,.8))}
+@keyframes fl-run{0%{stroke-dashoffset:18}60%,100%{stroke-dashoffset:-101}}
+.fl-n{fill:var(--bg);stroke:var(--line-2);stroke-width:1.5}
+.fl-n.q{stroke:#A46BEA}.fl-n.ok{stroke:#3FBFA8}.fl-n.no{stroke:#E5604D}.fl-n.ev{stroke:#F7C53F}
+.fl-n.dot{fill:#F7C53F;stroke:none}.fl-n.done{fill:#3FBFA8;stroke:none}
+.fl-t{fill:var(--text);font-size:15px;font-weight:500;text-anchor:middle}
+.fl-t.dk{fill:#111;font-weight:600}
+.fl-l{fill:var(--text-2);font-size:14px}
+.fl-s{fill:var(--text);font-size:16px;font-weight:600}
+.fl-d{fill:var(--text-3);font-size:14px}
+@container (max-width:900px){.fc-slide{flex-basis:calc(100% - 28px);grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 18px;align-items:start;align-content:start}.fc-head{flex-wrap:wrap}.fc{gap:12px}.cs-sec .fc-copy h3{font-size:25px}}
+@container (max-width:700px){.fc-stage{margin:0 -10px}.fl-t{font-size:18px}.fl-s{font-size:18px}.fl-l,.fl-d{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.fl-p{display:none}}
+.pair h3,.cs-sec h3{margin:20px 0 8px;font:600 20px var(--font-display)}
+.cs-sec h4{margin:0 0 12px;font:600 16px var(--font-display)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:24px}
+.phases div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.phases small{font:12px var(--font-mono);color:var(--accent)}
+.phases b{font:600 19px var(--font-display)}
+.phases p{margin:0;font-size:14px;color:var(--text-2)}
+.scope-note{margin:28px 0 36px;padding:32px 40px 38px;background:#fff;border-radius:48px;box-shadow:0 0 0 1px rgba(15,27,61,.08)}
+.scope-note svg{display:block;width:28px;height:19px;margin:0 0 14px 6px;fill:#DCDEE4}
+.cs-sec .scope-note p{margin:0;max-width:none;font:italic 17px/1.6 Georgia,"Times New Roman",serif;color:#3F4A63}
+.cs-sec .scope-note p b{color:#2A3550}
+@container (max-width:700px){.scope-note{padding:26px 24px 30px;border-radius:36px}}
+/* lit cards: two drifting lights inside, and a border light that follows the cursor */
+.phases.lit>div{--lit:#FFCB45;position:relative}
+.phases.lit>div:nth-child(2){--lit:#2FB79B}
+.phases.lit>div:nth-child(3){--lit:#EA4B4F}
+.phases.lit>div:nth-child(4){--lit:#6F8BFF}
+.phases.lit>div:nth-child(5){--lit:#A46BEA}
+.phases.lit :is(small,b,p){position:relative}
+.lights{position:absolute;inset:0;border-radius:15px;overflow:hidden;pointer-events:none}
+.lights i{position:absolute;left:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--lit),transparent 68%);opacity:.1}
+[data-theme="light"] .lights i{opacity:.13}
+.lights{container-type:size}
+.lights i:first-child{animation:light-a 11s ease-in-out infinite}
+.lights i:last-child{animation:light-b 14s ease-in-out infinite}
+.phases.lit>div:nth-child(even) .lights i{animation-delay:-4s}
+.phases.lit>div:nth-child(3n) .lights i{animation-delay:-7s}
+.ring{position:absolute;inset:-1px;border-radius:16px;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(240px circle at var(--mx,0) var(--my,0),var(--lit),transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.phases.lit.on .ring{opacity:1}
+@keyframes light-a{0%,100%{transform:translate(70cqw,60cqh)}25%{transform:translate(80cqw,0)}50%{transform:translate(30cqw,-10cqh)}75%{transform:translate(45cqw,70cqh)}}
+@keyframes light-b{0%,100%{transform:translate(0,10cqh)}30%{transform:translate(15cqw,75cqh)}55%{transform:translate(75cqw,50cqh)}80%{transform:translate(50cqw,-10cqh)}}
+@media (prefers-reduced-motion:reduce){.lights i:first-child{animation:none;transform:translate(70cqw,50cqh)}.lights i:last-child{display:none}}
+.persona-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:120px 32px;margin-top:128px}
+.persona{--p-ink:#0F1B3D;--p-ink-2:#3F4A63;--p-ink-3:#6B7280;position:relative;grid-column:span 2;background:#fff;color:var(--p-ink);border-radius:48px;padding:40px;display:flex;flex-direction:column;gap:28px;box-shadow:0 0 0 1px rgba(15,27,61,.08)}
+.persona:nth-child(3){grid-column:1/-1;justify-self:center;width:min(100%,680px)}
+.persona .p-head{display:flex;justify-content:space-between;gap:24px}
+.persona h3{margin:0 0 6px;font:700 30px/1.15 var(--font-display);color:var(--p-ink)}
+.persona .p-tag{display:inline-block;white-space:nowrap;border-radius:10px;padding:3px 10px;font-size:14px;font-weight:500;background:#DDF7DA}
+.persona .p-tag.old{background:#DBE7FB}
+.persona .p-sum{position:relative;max-width:330px;text-align:right}
+.persona .p-sum b{position:relative;font-size:16px;font-weight:600}
+.persona .p-sum b::before{content:"\201C";position:absolute;right:calc(100% - 4px);top:-14px;font:700 72px/1 Georgia,serif;color:#E8EAEE;z-index:0}
+.persona .p-sum p{margin:4px 0 0;font:italic 16px/1.5 Georgia,"Times New Roman",serif;color:var(--p-ink-2)}
+.persona .p-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.persona h4{margin:0 0 4px;font:600 16px/1.4 var(--font-body);color:var(--p-ink)}
+.persona .p-cols small{display:block;font-size:12.5px;line-height:1.35;color:var(--p-ink-3)}
+.persona ul{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.6;color:var(--p-ink-2);display:flex;flex-direction:column;gap:6px}
+/* thought bubbles: two portraits per segment, each floating on its own clock */
+.p-bubbles{position:absolute;left:-24px;bottom:calc(100% + 4px);width:148px;height:108px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(15,27,61,.16))}
+.p-bub{position:absolute;display:block}
+.p-bub svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#fff}
+.p-bub img{position:absolute;border-radius:50%;display:block}
+.p-bub i{position:absolute;border-radius:50%;background:#fff}
+.p-bub.a{left:0;top:0;width:80px;height:108px;animation:p-float-a 4s ease-in-out infinite}
+.p-bub.a img{left:9px;top:9px;width:60px;height:60px}
+.p-bub.a i{left:66px;top:88px;width:18px;height:18px}
+.p-bub.b{left:88px;top:8px;width:58px;height:90px;animation:p-float-b 3.4s ease-in-out .5s infinite}
+.p-bub.b img{left:7px;top:7px;width:44px;height:44px}
+.p-bub.b i{left:14px;top:73px;width:13px;height:13px}
+.persona.flip .p-bubbles{left:auto;right:-24px}
+.persona.flip .p-bub.a{left:auto;right:0;animation-name:p-float-a-flip}
+.persona.flip .p-bub.a img{left:11px}
+.persona.flip .p-bub.a i{left:-4px}
+.persona.flip .p-bub.b{left:auto;right:88px}
+.persona.flip .p-bub.b i{left:31px}
+.persona.flip .p-bub svg{transform:scaleX(-1)}
+@keyframes p-float-a{0%,100%{transform:none}50%{transform:translate(-3px,-6px)}}
+@keyframes p-float-a-flip{0%,100%{transform:none}50%{transform:translate(3px,-6px)}}
+@keyframes p-float-b{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+.persona.wait{opacity:0;transform:translateY(32px)}
+.persona.in{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+@container (max-width:900px){.persona-grid{grid-template-columns:minmax(0,1fr);gap:120px}.persona,.persona:nth-child(3){grid-column:1;width:100%}}
+@container (max-width:700px){.persona{padding:28px 24px;border-radius:36px;gap:22px}.persona .p-head{flex-direction:column;gap:18px}.persona .p-sum{text-align:left;max-width:none}.persona .p-sum b::before{display:none}.persona .p-cols{grid-template-columns:1fr;gap:20px}.p-bubbles{left:4px}.persona.flip .p-bubbles{right:4px}}
+@media (prefers-reduced-motion:reduce){.p-bub.a,.p-bub.b,.persona.flip .p-bub.a{animation:none}}
+/* stacked persona carousel: front card on top, the rest smaller behind it, cycling round */
+.p-stack{display:grid;margin-top:136px;padding-bottom:60px;border-radius:48px;touch-action:pan-y}
+.p-stack>.persona{--k:0;grid-area:1/1;justify-self:center;width:min(100%,760px);transform-origin:50% 100%;transform:translateY(calc(var(--k) * 28px)) scale(calc(1 - var(--k) * .06));z-index:calc(10 - var(--k));filter:brightness(calc(1 - var(--k) * .12));transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .55s,opacity .45s;cursor:pointer;user-select:none}
+.p-stack>.persona.front{cursor:default;user-select:auto}
+.ps-nav{justify-content:center;margin-top:8px}
+.p-stack>.persona.gone{opacity:0;pointer-events:none}
+.p-stack>.persona.ps-out{z-index:12;animation:ps-out .6s cubic-bezier(.5,0,.75,0) both}
+.p-stack>.persona.ps-in{z-index:12;animation:ps-in .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ps-out{0%{transform:none;opacity:1}100%{transform:translate(-75%,24px) rotate(-9deg) scale(.88);opacity:0}}
+@keyframes ps-in{0%{transform:translate(-75%,24px) rotate(-9deg) scale(.88);opacity:0}100%{transform:none;opacity:1}}
+.p-stack>.persona .p-bubbles{transition:opacity .35s}
+.p-stack>.persona:not(.front) .p-bubbles{opacity:0}
+@container (max-width:700px){.p-stack{margin-top:128px;padding-bottom:44px;border-radius:36px}.p-stack>.persona{transform:translateY(calc(var(--k) * 20px)) scale(calc(1 - var(--k) * .05))}}
+@media (prefers-reduced-motion:reduce){.p-stack>.persona,.p-stack>.persona .p-bubbles{transition:none}.p-stack>.persona.ps-out,.p-stack>.persona.ps-in{animation:none}}
+.prio{font:11px var(--font-mono);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.prio.high{background:var(--accent-soft);color:var(--text)}
+.prio.med{background:var(--surface-2);color:var(--text-2)}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px}
+@container (max-width:900px){.vids{grid-template-columns:1fr}}
+.vids h3{margin:16px 0 6px}
+.vids p{font-size:14px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card-grid div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.card-grid b{font:600 18px var(--font-display)}
+.card-grid p{margin:0;font-size:14px}
+.obs{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.obs > div{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center}
+.obs b{font:600 30px var(--font-display);letter-spacing:-.02em}
+.obs .bar-o{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.obs .bar-o i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.obs small{font:11px var(--font-mono);color:var(--text-3)}
+.quote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.quote-grid div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.quote-grid q{font:500 17px/1.35 var(--font-display);color:var(--text)}
+.quote-grid span{font-size:13px;color:var(--text-3)}
+.primary-persona{margin-top:24px;background:var(--surface-2);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.primary-persona h3{margin:8px 0 6px}
+.empathy{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@container (max-width:700px){.empathy{grid-template-columns:1fr}}
+.empathy div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.empathy h4{color:var(--accent);font:500 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase}
+.empathy ul{margin:0;padding-left:18px;font-size:14px;color:var(--text-2);display:flex;flex-direction:column;gap:6px}
+.yes{color:var(--ok);font-weight:600}.no{color:var(--text-3)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:20px}
+@container (max-width:800px){.gallery{grid-template-columns:1fr}}
+.gallery .shot{margin:0}
+.shot.bare{margin-top:12px;border:0;border-radius:0;background:none}
+.fig-title{margin:40px 0 0!important}
+.fig-title + p{margin:8px 0 0;max-width:none}
+.case .pic img{width:100%;height:100%;object-fit:cover;display:block}
+/* system page */
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{border:1px solid var(--line);border-radius:14px;overflow:hidden;font:12px var(--font-mono)}
+.sw div{height:64px}
+.sw p{margin:0;padding:8px 10px;color:var(--text-2)}
+.type-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px 32px;padding:16px 0;border-top:1px solid var(--line)}
+.type-row span{font:12px var(--font-mono);color:var(--text-3);width:180px}
+.comp-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+
+@keyframes bob{0%,100%{transform:translateZ(0)}50%{transform:translateZ(14px)}}
+@keyframes orbit{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,-16px)}}
+@keyframes lens{0%,100%{left:30%}50%{left:52%}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .slab .float,.orb,.lens,.lens .ring,.side-tag i,.step-view,.toast{animation:none}
+  .obj-3d,.slab,.case,.tool,.frame{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="nav" aria-label="Pages">
+    <div class="nav-head">
+      <span class="brand-dot" aria-hidden="true">a</span>
+      <div style="min-width:0;flex:1"><p style="font-weight:600;font-size:14px">Portfolio site</p><p style="font-size:12px;color:var(--text-3)">Prototype v1 · dark first</p></div>
+      <button type="button" class="nav-close" aria-label="Close menu">✕</button>
+    </div>
+    <label class="search"><span aria-hidden="true" style="color:var(--text-3)">⌕</span><input id="q" type="search" autocomplete="off" placeholder="Find a page or section (e.g. build, about)"></label>
+    <nav id="toc"></nav>
+    <div class="nav-foot">1440 desktop · 390 mobile · real content, picture slots for screenshots</div>
+  </aside>
+  <div id="scrim" hidden></div>
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="nav-open" aria-label="Open menu">☰ Pages</button>
+      <p id="crumb"></p>
+      <div class="seg" role="group" aria-label="Viewport">
+        <button type="button" data-vp="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-vp="mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-th="dark" aria-pressed="true">Dark</button>
+        <button type="button" data-th="light" aria-pressed="false">Light</button>
+      </div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+
+<!-- ===================== PAGE TEMPLATES ===================== -->
+<template id="t-nav">
+  <div class="w"><div class="s-nav">
+    <div style="display:flex;align-items:center;gap:16px"><a class="logo" href="#home">anahita<b>.</b></a><span class="mono muted hide-sm" style="font-size:11px">Milan · product designer who ships</span></div>
+    <div class="s-links">
+      <button type="button" class="xray-btn" aria-pressed="false" data-xray aria-label="X-ray: show the layout specs"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="xl">X-ray</span></button>
+      <a href="#work" data-l="work" class="hide-sm">Work</a><a href="#about" data-l="about" class="hide-sm">About</a>
+      <a class="btn btn-solid btn-sm" href="#contact" style="color:var(--invert-ink)">Get in touch <span class="ar">↗</span></a>
+    </div>
+  </div></div>
+</template>
+
+<template id="t-foot">
+  <footer class="foot sec" data-sec="footer" data-spec="footer · dark in both themes">
+    <div class="w">
+      <div class="foot-top">
+        <h2>Let's build<br>the next one<b>.</b></h2>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <a class="mail" href="mailto:aanahita.aaria@gmail.com">aanahita.aaria@gmail.com <i>↗</i></a>
+          <div class="pills"><a href="https://www.linkedin.com/in/anahita-aria">LinkedIn</a><a href="https://www.behance.net/anahitaaria2">Behance</a><a href="https://dribbble.com/aria_anahita">Dribbble</a><a href="media/AnahitaAria_SeniorProductDesigner_CV_2026.pdf" download>CV (PDF)</a></div>
+        </div>
+      </div>
+      <div class="foot-bot"><span>Milan, Italy · 2026</span><span>Designed in Figma, built with Claude Code</span><button type="button" class="find" data-find="e" data-msg="Built by a designer, in code." aria-label="Hidden detail in the footer" style="left:50%;top:6px"><span></span></button></div>
+    </div>
+  </footer>
+</template>
+
+<!-- HOME -->
+<template id="p-home">
+  <div class="paper with-ruler" style="position:relative">
+    <div class="ruler" aria-hidden="true"></div>
+    <slot-nav></slot-nav>
+    <section class="sec hero" data-sec="hero" data-spec="section.hero · 3D object + display 132">
+      <div class="side-tag"><span>Intro</span><i></i></div>
+      <div class="w">
+        <div class="hero-top">
+          <div class="obj" data-obj>
+            <div class="obj-3d">
+              <div class="obj-shadow"></div>
+              <div class="slab s-live" style="--z:0px"><div class="float" style="--d:.8s"><div class="edge"></div><div class="face">
+                <div class="bar" style="width:40%;background:#F2F2EF"></div><div class="bar" style="width:70%;background:#55555C;height:4%"></div><div class="bar" style="width:60%;background:#55555C;height:4%"></div>
+                <div style="flex:1;border:1px solid #5B84FF;border-radius:10px;background:#1D1D21;position:relative"><div style="position:absolute;left:10%;bottom:14%;width:32%;height:20%;border-radius:5px;background:#5B84FF"></div></div>
+                <div style="position:absolute;right:9%;top:9%;width:8px;height:8px;border-radius:9px;background:#3DDC84"></div>
+              </div></div></div>
+              <div class="slab s-code" style="--z:70px"><div class="float" style="--d:.4s"><div class="edge"></div><div class="face" style="gap:5%">
+                <div style="display:flex;gap:4%"><div class="bar" style="width:18%;background:#2457F5"></div><div class="bar" style="width:40%;background:#111"></div></div>
+                <div style="display:flex;gap:4%;padding-left:8%"><div class="bar" style="width:28%;background:#C2410C"></div><div class="bar" style="width:34%;background:#9A9993"></div></div>
+                <div style="display:flex;gap:4%;padding-left:8%"><div class="bar" style="width:20%;background:#C2410C"></div><div class="bar" style="width:44%;background:#9A9993"></div></div>
+                <div style="display:flex;gap:4%;padding-left:8%"><div class="bar" style="width:34%;background:#C2410C"></div><div class="bar" style="width:22%;background:#9A9993"></div></div>
+                <div class="bar" style="width:14%;background:#2457F5"></div>
+                <div class="bar" style="width:56%;background:#CFCEC8"></div><div class="bar" style="width:72%;background:#CFCEC8"></div>
+              </div></div></div>
+              <div class="slab s-design" style="--z:140px"><div class="float" style="--d:0s"><div class="edge"></div><div class="face">
+                <div style="flex:1;position:relative;border:1.5px solid #fff;border-radius:6px;background:rgba(255,255,255,.88);padding:10%;display:flex;flex-direction:column;gap:9%">
+                  <div class="bar" style="width:22%;height:9%;background:#2457F5;border-radius:99px"></div>
+                  <div class="bar" style="width:70%;height:10%;background:#111"></div>
+                  <div class="bar" style="width:84%;height:6%;background:#9A9993"></div>
+                  <div class="bar" style="width:30%;height:14%;background:#111;margin-top:auto"></div>
+                  <i style="position:absolute;left:-5px;top:-5px;width:8px;height:8px;background:#fff;border:1.5px solid #2457F5"></i><i style="position:absolute;right:-5px;top:-5px;width:8px;height:8px;background:#fff;border:1.5px solid #2457F5"></i><i style="position:absolute;left:-5px;bottom:-5px;width:8px;height:8px;background:#fff;border:1.5px solid #2457F5"></i><i style="position:absolute;right:-5px;bottom:-5px;width:8px;height:8px;background:#fff;border:1.5px solid #2457F5"></i>
+                </div>
+              </div></div></div>
+            </div>
+            <div class="orb" aria-hidden="true"></div>
+            <span class="obj-label" style="top:24%;color:var(--accent)"><i></i>design</span>
+            <span class="obj-label" style="top:44%"><i></i>code</span>
+            <span class="obj-label" style="top:64%;color:var(--text)"><i></i>live</span>
+            <button type="button" class="find" data-find="a" data-msg="The three layers spread apart when you hover the object." aria-label="Hidden detail on the layered object" style="left:46%;top:46%"><span></span></button>
+          </div>
+          <div class="hero-copy">
+            <p class="lead">Senior Product Designer in Milan. Fintech and crypto, design systems, and shipping designs to production with AI. One person, both sides: the design and the code it becomes.</p>
+            <div class="row"><a class="btn btn-solid" href="#work">See the work <span class="ar">↗</span></a><a class="btn btn-line" href="#home--build">Watch a build <span class="ar">↓</span></a></div>
+          </div>
+        </div>
+        <div class="h1-wrap">
+          <h1 class="h-xl">Designed,<br>then shipped.</h1>
+          <div class="lens" aria-hidden="true"><div class="disc"></div><div class="grid"></div>
+            <svg class="ring" viewBox="0 0 258 258"><circle cx="129" cy="129" r="122" fill="none" stroke="var(--accent)" stroke-width="10" stroke-dasharray="1.2 5.2"/><circle cx="129" cy="129" r="116" fill="none" stroke="var(--accent)" stroke-width="1.5"/></svg>
+            <div class="hl"></div><div class="vl"></div><span class="lab">Display / 132 / -5%</span><span class="xy">x 340  y 604</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="sec stats" data-sec="numbers" data-spec="section.numbers · 4 × auto-fit">
+    <div class="w">
+      <div class="stat"><b>8+ yrs</b><span>fintech, crypto, enterprise</span></div>
+      <div class="stat"><b>131</b><span>frontend PRs merged</span></div>
+      <div class="stat"><b>≈80%</b><span>faster handoff: ~2 weeks → 1–2 days</span></div>
+      <div class="stat"><b>40+</b><span>components shipped, Figma to code</span></div>
+    </div>
+  </section>
+  <section class="sec build paper" data-sec="build" data-spec="section.build · 5 states">
+    <div class="side-tag"><span>The build</span><i></i></div>
+    <div class="w">
+      <div class="build-head">
+        <div style="display:flex;flex-direction:column;gap:12px"><span class="tag">The build</span><h2 class="h-lg">One card, token to production.</h2></div>
+        <div class="progress"><small>Build progress</small><b data-progress>000<span style="font-size:32px">%</span></b></div>
+      </div>
+      <div class="bench" data-bench>
+        <div class="bench-stage" data-stage></div>
+        <div class="bench-foot">
+          <div><span class="mono muted" style="font-size:12px"><span data-num style="color:var(--accent)">01</span> — 05</span><h3 data-title></h3><p data-line></p></div>
+          <div class="steps" data-steps></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="sec stance" data-sec="stance" data-spec="section.stance · 4 principles">
+    <div class="side-tag"><span>Stance</span><i></i></div>
+    <div class="w">
+      <h2 class="h-md" style="max-width:980px">I design products people trust with their money, and I build them in code. <span>A clear interface on the outside, a real system underneath.</span></h2>
+      <div class="principles">
+        <div><span class="mono" style="font-size:12px;color:var(--accent)">01</span><b>Figma is the start, not the handoff.</b><p>I map the Figma components and tokens to code myself, so nothing drifts between the file and the product.</p></div>
+        <div><span class="mono" style="font-size:12px;color:var(--accent)">02</span><b>Every screen is a component.</b><p>Primitives first, then patterns, then pages. Storybook is where the system lives and gets checked.</p></div>
+        <div><span class="mono" style="font-size:12px;color:var(--accent)">03</span><b>AI follows the system.</b><p>Skills and guardrails teach coding agents to build with our primitives instead of writing raw UI.</p></div>
+        <div><span class="mono" style="font-size:12px;color:var(--accent)">04</span><b>A person approves what ships.</b><p>Wallets and money stay behind human review, feature flags and client approval. AI drafts, people decide.</p></div>
+        <button type="button" class="find" data-find="c" data-msg="Four principles, one grid." aria-label="Hidden detail in the principles" style="right:-8px;top:-34px"><span></span></button>
+      </div>
+    </div>
+  </section>
+  <section class="sec work" data-sec="selected-work" data-spec="section.work · case cards, radius 24">
+    <div class="side-tag"><span>Work</span><i></i></div>
+    <div class="w">
+      <div class="sec-head"><h2 class="h-lg">Selected work.</h2><a class="link-ar" href="#work">All work ↗</a></div>
+      <div style="display:flex;flex-direction:column;gap:24px" data-cases="home"></div>
+    </div>
+  </section>
+  <section class="sec tools" data-sec="under-the-hood" data-spec="section.tools · 3 cards">
+    <div class="w">
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:40px"><span class="tag">Under the hood</span><h2 class="h-md">What I built so AI follows the design.</h2></div>
+      <div class="tool-grid">
+        <div class="tool"><span class="f">skills/ui-implementation</span><b>A skill that builds UI the system's way</b><p>Coding agents kept writing raw markup. This skill makes them reach for existing primitives and patterns first.</p><small>Claude skill · in daily use</small></div>
+        <div class="tool"><span class="f">guardrails/ui-catalog</span><b>Guardrails before review</b><p>Checks for the UI catalog, primitives and number formatting catch off-system code before a person has to.</p><small>ui-catalog · ui-primitives · number-format</small></div>
+        <div class="tool"><span class="f">whats-new/media</span><b>Release cards drafted from PRs</b><p>AI reads each shipped PR and proposes the card, copy and media. Every field stays editable until someone approves it.</p><small>media layer and AI review · co-built</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec about" data-sec="about-teaser" data-spec="section.about · portrait 4:5">
+    <div class="side-tag"><span>About</span><i></i></div>
+    <div class="w"><div class="about-row">
+      <div class="portrait slot" style="--slot-ink:var(--text-3)">Portrait</div>
+      <div style="flex:1 1 420px;display:flex;flex-direction:column;gap:20px">
+        <span class="tag">About</span>
+        <h2 class="h-md" style="font-size:clamp(28px,3.4cqi,48px)">8+ years designing fintech, crypto and enterprise products.</h2>
+        <p class="lead" style="font-size:18px">Senior Product Designer at MORS, with a Master's in AI and a Bachelor's in Software Engineering. I build design systems from scratch, ship my own UI with Claude Code, and have led a team of 4 designers.</p>
+        <a class="link-ar" href="#about">More about me ↗</a>
+      </div>
+    </div></div>
+  </section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- WORK INDEX -->
+<template id="p-work">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="intro" data-spec="page.work · intro">
+    <div class="w"><span class="tag">Work</span><h1 class="h-lg" style="margin-top:12px">Case studies, 2022–2026.</h1><p class="lead">Fintech, DeFi, insurance and enterprise tools. Each case study shows the problem, the decisions I made and what changed.</p></div>
+  </section>
+  <section class="sec" data-sec="case-studies" data-spec="grid · filterable" style="padding-bottom:80px">
+    <div class="w">
+      <div class="filter" role="group" aria-label="Filter case studies" data-filter>
+        <button type="button" aria-pressed="true" data-f="all">All</button><button type="button" aria-pressed="false" data-f="fintech">Fintech and DeFi</button><button type="button" aria-pressed="false" data-f="system">Design systems</button><button type="button" aria-pressed="false" data-f="enterprise">Enterprise</button>
+      </div>
+      <div class="case-grid" data-cases="work"></div>
+    </div>
+  </section>
+  <section class="sec" data-sec="more-work" data-spec="list · 4 rows" style="padding-bottom:112px">
+    <div class="w"><h2 class="h-md" style="font-size:32px;margin-bottom:24px">More work</h2>
+      <div class="more-list">
+        <div><b>TradeUp, Managy, KPS</b><span>Enterprise SaaS redesign</span><span class="mono muted">2023–2024</span></div>
+                <div><b>Jammin, Bamano and a civic services app</b><span>Music, parenting and civic products, sole designer</span><span class="mono muted">2021–2022</span></div>
+        <div><b>Digital banking product</b><span>Customer-facing banking, sole designer</span><span class="mono muted">2018–2021</span></div>
+        <div><b>Nutrition app</b><span>Redesign for 20,000+ active users, +60% engagement</span><span class="mono muted">2018–2021</span></div>
+      </div>
+    </div>
+  </section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- CASE STUDY: VIBE -->
+<template id="p-cs-vibe">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
+    <div class="w">
+      <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
+      <p class="mono muted" style="font-size:12px;margin:16px 0 12px">Case study · DeFi trading platform · 2026</p>
+      <h1 class="h-lg" style="max-width:900px">An AI-native design system for a DeFi trading platform</h1>
+      <p class="lead">I turned a live trading platform's Figma library into a coded design system, then taught the team's AI coding agents to use it, so design and shipped UI stopped drifting apart.</p>
+      <div class="facts-row">
+        <div><span>Role</span>Senior Product Designer, design system owner; I ship my own front-end</div>
+        <div><span>Team</span>3 designers, front-end and back-end engineers, a product owner</div>
+        <div><span>Timeline</span>February 2026 to present</div>
+        <div><span>Tools</span>Figma, Tokens Studio, Storybook, Claude Code, Codex, Figma MCP</div>
+      </div>
+      <div class="results">
+        <div><b>131</b><span>pull requests I authored, merged</span></div>
+        <div><b>~46 / 113</b><span>UI primitives that started from my work</span></div>
+        <div><b>1–2 days</b><span>component handoff, down from about 2 weeks</span></div>
+        <div><b>2 + 3</b><span>agent skills and guardrail rules</span></div>
+      </div>
+      <div class="slot" style="margin-top:40px;aspect-ratio:16/8;border-radius:24px;background:var(--slot-a)">Hero: Storybook foundations and a shipped screen</div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="problem" data-spec="case.problem · 1fr 2fr">
+    <div class="w two"><h2>The problem</h2><div>
+      <p>The product already existed when I joined, and its core trading features were live. What broke was the path from design to code.</p>
+      <p><b>Handoff drift.</b> I designed in Figma, a developer rebuilt it, and the shipped screen usually came out slightly different.</p>
+      <p><b>AI made it faster, not more consistent.</b> Coding agents wrote UI from scratch with generic styling. Where a screen needed an alert, they hand-rolled one instead of using the system's Alert.</p>
+      <p class="quote">How do we keep the speed of AI-written code without losing the design?</p>
+    </div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="decisions" data-spec="case.decisions · 4 cards">
+    <div class="w"><h2 style="margin-bottom:28px">Four decisions</h2>
+      <div class="decision"><div><small>01</small><h3>Map the design system to code before designing anything new</h3></div><div><p>I exported the Figma variables into the Tailwind config and CSS, matched every Figma component to a coded one, built the missing ones, and set up Storybook as the shared reference for designers, developers and agents.</p><p class="to"><b>Trade-off:</b> time on foundations instead of visible features, so every later screen starts from the same parts.</p></div></div>
+      <div class="decision"><div><small>02</small><h3>Ship the front-end myself, on top of the system</h3></div><div><p>I designed the liquidity pools from scratch and built their front-end with Claude Code and the Figma MCP, then wired in the APIs. Engineering reviews and merges my pull requests. Small layout and UX changes now happen directly in code.</p><p class="to"><b>Trade-off:</b> Figma stopped being the full record, so Storybook had to be complete and current.</p></div></div>
+      <div class="decision"><div><small>03</small><h3>Teach the AI agents the design system</h3></div><div><p>A UI implementation skill makes agents search for an existing component first, extend it, and only then create one, with theme tokens and standard loading, empty and error states. A catalog, a patterns page and three guardrail rules back it up.</p><p class="to"><b>Trade-off:</b> a strict check would have blocked the team on day one, so it is baselined: only new hand-rolled UI fails.</p></div></div>
+      <div class="decision"><div><small>04</small><h3>Let AI draft the release cards, keep people for approval</h3></div><div><p>Admins used to type each What's New card by hand. Now an agent reads the shipped pull request and proposes the whole card, including the media: text, video recorded from Storybook, or interactive scenes. Every field stays editable.</p><p class="to"><b>Trade-off:</b> a person still approves each card, because AI can't sign with a wallet, the client approves what users see, and feature flags decide release timing.</p></div></div>
+      <div class="slot" style="margin-top:24px;aspect-ratio:16/8;border-radius:24px;background:var(--slot-b)">Video: a What's New card, drafted from a PR, with its media</div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="before-after" data-spec="case.table · scrolls on mobile">
+    <div class="w"><h2>Before and after: three modals become one</h2><p style="margin-top:12px">The trading screen had three modals for closing positions, each built separately. I rebuilt them on one shell and the system's tokens.</p>
+      <div class="tbl-wrap"><table class="ba"><thead><tr><th>Aspect</th><th>Before</th><th>After</th></tr></thead><tbody>
+        <tr><td>Structure</td><td>Three modals, each with its own width, padding, buttons and footer</td><td>One 520px shell with a pinned header and footer</td></tr>
+        <tr><td>Colour</td><td>Raw palette steps and leftover hex values</td><td>Semantic tokens only</td></tr>
+        <tr><td>Shared controls</td><td>Three copies of the loading dots; a warning card with a literal "!"</td><td>Existing Checkbox, Input, Alert and LoadingDots, plus one new primitive</td></tr>
+        <tr><td>Fit</td><td>Close with the fee receipt was 629px tall</td><td>562px: fits a 1280×720 laptop without scrolling</td></tr>
+        <tr><td>Safety and access</td><td>Different in each modal</td><td>44px touch targets; focus starts on Cancel, so Enter can't close positions by accident</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="outcome" data-spec="case.outcome · 2 col">
+    <div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px">
+      <div><h2 style="margin-bottom:16px">Outcome</h2><p>Design and shipped UI now come from the same parts, whether a person or an agent writes the code. The product launched to its whitelist in December 2026.</p><p>Agents on Claude Code and Codex now find and reuse existing components, and new hand-rolled UI fails the check.</p></div>
+      <div><h2 style="margin-bottom:16px">What I learned</h2><p><b>AI amplifies whatever system it finds.</b> Without a coded design system, faster code meant faster drift.</p><p><b>Rules beat reminders.</b> A skill plus a failing check changed what agents built.</p><p><b>Keep people where trust is at stake.</b> Money, wallets and what users see stay with a person.</p></div>
+    </div>
+  </section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-backed"><span class="mono muted" style="font-size:12px">Next case study</span><b>Backed: vault automation and governance →</b></a></div></section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- CASE STUDY: BACKED -->
+<template id="p-cs-backed">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
+    <div class="w">
+      <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
+      <div class="hero-split"><div>
+      <p class="mono muted" style="font-size:12px;margin:16px 0 12px">Case study · DeFi governance and vault platform · 2024 – present</p>
+      <h1 class="h-lg" style="max-width:940px">Backed: a DeFi protocol experts respect and first-timers can use</h1>
+      <p class="lead">Backed's protocol was powerful but hard to follow. I redesigned it around simple defaults, with advanced controls one click away.</p>
+      </div><figure class="shot bare"><img src="media/backed-cover.webp" alt="Backed landing page on a laptop and a phone"></figure></div>
+      <div class="facts-row">
+        <div><span>Role</span>Senior Product Designer, end to end</div>
+        <div><span>Team</span>Four-person dev team</div>
+        <div><span>Timeline</span>2024 – present</div>
+        <div><span>Tools</span>Figma, Tokens Studio, HeroUI, Chart.js</div>
+      </div>
+      <div class="results">
+        <div><b>7 → 3</b><span>steps to finish core flows: deposit, rewards, vaults</span></div>
+        <div><b>40%</b><span>faster feature shipping after the design system was adopted</span></div>
+        <div><b>5</b><span>user segments, from first-time DeFi users to experts</span></div>
+        <div><b>7</b><span>DeFi protocols reviewed for governance patterns</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="overview" data-spec="case.overview · highlights + prototype">
+    <div class="w"><div class="ov-split"><div><h2 style="margin-bottom:20px">Overview</h2>
+      <p><b>Highlights</b></p>
+      <ul class="ticks">
+        <li>Cut task completion for core flows (deposit, rewards, vaults) from 7 steps to 3.</li>
+        <li>Built a tokenized design system on HeroUI; the dev team shipped features 40% faster after adoption.</li>
+        <li>Designed governance and NFT reward features from scratch.</li>
+        <li>Set a visual language built on transparency and progressive disclosure.</li>
+      </ul>
+      <p class="quote" style="margin-top:20px">A product that matches the protocol's ambition: powerful for experts, approachable for first-time DeFi users.</p>
+    </div>
+      <div class="proto-demo" data-spec="case.prototype · video + link">
+        <div class="laptop"><div class="screen"><video data-src="media/backed-dashboard.mp4" muted loop playsinline preload="none" aria-label="Backed dashboard prototype, screen recording"></video></div><i aria-hidden="true"></i></div>
+        <a class="btn btn-solid" href="https://www.figma.com/proto/uMlKR9QjLy1ACIusUDv6gF/Backed-NextUI--Copy-?node-id=11475-59081&amp;t=duCzqbXapda96jBp-1&amp;scaling=scale-down&amp;content-scaling=fixed&amp;page-id=11475%3A58997" target="_blank" rel="noopener">View prototype <span class="ar">↗</span></a>
+      </div>
+    </div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="process" data-spec="case.process · 5 phases · lights + cursor border">
+    <div class="w"><h2 style="margin-bottom:12px">Design process</h2><p>I worked from research, competitive analysis and observed user behavior to untangle the protocol's complexity. The goal was practical: make a technical product that experienced DeFi users would respect and that first-time users could finish a deposit on without help.</p>
+      <div class="phases lit" data-phases="backed"></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="research" data-spec="case.personas · 5 segments · stacked carousel">
+    <div class="w"><div class="fc-head"><div><h2>Research: five user segments</h2><p>I identified 5 user segments based on DeFi experience and whether they were new or existing Backed users, each with different expectations and decision patterns.</p></div></div>
+      <div class="p-stack" data-personas="backed" tabindex="0" role="group" aria-roledescription="carousel" aria-label="User segments"></div>
+      <div class="fc-nav ps-nav"><span class="mono" data-ps-count aria-live="polite">1 / 5</span><button type="button" data-ps="-1" aria-label="Previous segment">←</button><button type="button" data-ps="1" aria-label="Next segment">→</button></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="priorities" data-spec="case.table · features × personas">
+    <div class="w"><h2 style="margin-bottom:12px">Feature priorities</h2><p>Each feature mapped to the segments it serves, their goals and today's problems. High-priority items shipped first.</p>
+      <div class="tbl-wrap"><table class="ba" data-prio></table></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="competitive-analysis" data-spec="case.competitive · 2 images">
+    <div class="w"><div class="fc-head"><div><h2>Focus: governance</h2></div>
+      <div class="fc-nav"><span class="mono" data-fc-count aria-live="polite">1 / 2</span><button type="button" data-fc="-1" aria-label="Previous figure" disabled>←</button><button type="button" data-fc="1" aria-label="Next figure">→</button></div></div>
+      <div class="scope-note"><svg viewBox="0 0 30 20" aria-hidden="true"><path d="M0 0H12V11L7 20H2L5 12H0ZM17 0H29V11L24 20H19L22 12H17Z"/></svg><p>Due to the <b>scale of the protocol</b> and the <b>wide scope of features</b>, as well as the <b>confidential nature of some internal mechanisms</b>, this case study focuses on the governance system as a representative example of the research and design process.</p></div>
+      <div class="fc" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Governance research">
+        <article class="fc-slide stack" aria-label="1 of 2: Governance models landscape"><div class="fc-copy"><span class="mono">Competitive analysis</span><h3>Governance models landscape</h3><p>How seven DeFi protocols handle governance and reward mechanics: <b>Aave, Yearn, Curve, Angle, Compound, Uniswap and Maker</b>.</p></div><figure class="fc-stage shot bare"><img src="media/backed-gov-landscape.webp" alt="Governance models across seven DeFi protocols" loading="lazy"></figure></article>
+        <article class="fc-slide stack" aria-label="2 of 2: Governance feature matrix"><div class="fc-copy"><span class="mono">Competitive analysis</span><h3>Governance feature matrix</h3><p>Token type, voting model, delegation, timelocks, guardians and more, compared across the seven. The patterns that came up most often shaped Backed's approach.</p></div><figure class="fc-stage shot bare"><img src="media/backed-gov-matrix.webp" alt="Feature matrix comparing governance features across protocols" loading="lazy"></figure></article>
+      </div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="user-flows" data-spec="case.flows · carousel · 2 animated flows">
+    <div class="w"><div class="fc-head"><div><h2>User flows</h2><p>I mapped every state, edge case and feedback loop before designing screens, so nothing was left to assumption.</p></div>
+      <div class="fc-nav"><span class="mono" data-fc-count aria-live="polite">1 / 2</span><button type="button" data-fc="-1" aria-label="Previous flow" disabled>←</button><button type="button" data-fc="1" aria-label="Next flow">→</button></div></div>
+      <div class="fc" tabindex="0" role="group" aria-roledescription="carousel" aria-label="User flows">
+        <article class="fc-slide" aria-label="1 of 2: From idea to executed proposal">
+          <div class="fc-copy"><span class="mono">Governance</span><h3>From idea to executed proposal</h3><p>A proposal moves through six stages, and each one has its own check. Half-formed ideas can’t reach a vote by accident, and a proposal that fails stops cleanly.</p><a class="btn btn-solid" href="https://www.figma.com/board/KuMmZbEXpH3Hm9ibwR4krH/Backed-Overview?node-id=1-2369&amp;t=LmjxMr9McTzN4EIL-4" target="_blank" rel="noopener">Explore more on FigJam <span class="ar">↗</span></a></div>
+          <div class="fc-stage" data-flow="gov" role="img" aria-label="Governance flow: proposal review, off-chain vote, BIP review, active voting, timelock queue, then executed. A proposal can be canceled at each stage up to the end of voting."></div>
+        </article>
+        <article class="fc-slide" aria-label="2 of 2: Withdraw, cancel or claim">
+          <div class="fc-copy"><span class="mono">Core protocol</span><h3>Withdraw, cancel or claim</h3><p>One dashboard, three paths. Every action is confirmed before it goes through, and a failed withdrawal takes people back to their details, not to the start.</p><p>Staking, wrapping and NFT rewards follow the same idea: default actions take one or two clicks, and advanced controls sit behind a “View details” toggle.</p><a class="btn btn-solid" href="https://www.figma.com/board/KuMmZbEXpH3Hm9ibwR4krH/Backed-Overview?node-id=1-666&amp;t=LmjxMr9McTzN4EIL-1" target="_blank" rel="noopener">Explore more on FigJam <span class="ar">↗</span></a></div>
+          <div class="fc-stage" data-flow="withdraw" role="img" aria-label="Withdrawal flow: connect wallet, open the dashboard, then withdraw, cancel a withdrawal or claim. Each path is confirmed before it ends."></div>
+        </article>
+      </div>
+      <p style="margin-top:24px;max-width:none"><b>Wireframes first.</b> I sketched every step of each flow as low-fidelity wireframes before adding any visual polish. Locking interaction logic and hierarchy first meant brand and motion came last, not the other way around.</p>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="design-system" data-spec="case.system · type, color, components">
+    <div class="w"><div class="fc-head"><div><h2>Design system</h2><p>I used HeroUI as the base and extended it to fit Backed's brand. The system is tokenized in Figma for light and dark themes, so a token change at the source updates every component.</p></div>
+      <div class="fc-nav"><span class="mono" data-fc-count aria-live="polite">1 / 3</span><button type="button" data-fc="-1" aria-label="Previous part" disabled>←</button><button type="button" data-fc="1" aria-label="Next part">→</button></div></div>
+      <div class="fc" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Design system">
+        <article class="fc-slide" aria-label="1 of 3: Typography"><div class="fc-copy"><span class="mono">Foundations</span><h3>Typography</h3><p>A three-font stack: <b>Zen Dots</b> in the logo only, <b>Aldrich</b> for headings, <b>Manrope</b> for body text and small UI labels.</p></div><figure class="fc-stage shot bare"><img src="media/backed-type.webp" alt="Backed type scale" loading="lazy"></figure></article>
+        <article class="fc-slide" aria-label="2 of 3: Color roles"><div class="fc-copy"><span class="mono">Foundations</span><h3>Color roles</h3><p>A semantic system (Primary, Secondary, Tertiary, NFT, Neutral) so designers and developers refer to roles instead of hex codes. It exports from Figma variables straight to dev tokens.</p></div><figure class="fc-stage shot bare"><img src="media/backed-colors.webp" alt="Backed color palette" loading="lazy"></figure></article>
+        <article class="fc-slide" aria-label="3 of 3: Components"><div class="fc-copy"><span class="mono">Library</span><h3>Components</h3><p>Core HeroUI components restyled in every state for both themes, plus custom Vault Cards, multi-state modals and NFT panels that update live as users lock tokens. Charts use Chart.js, styled to match.</p></div><figure class="fc-stage shot bare"><img src="media/backed-components.webp" alt="Backed components" loading="lazy"></figure></article>
+      </div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="high-fidelity" data-spec="case.hifi · 4 videos">
+    <div class="w"><h2 style="margin-bottom:24px">High-fidelity screens</h2>
+      <div class="vids" data-vids="backed"></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="learnings" data-spec="case.learnings">
+    <div class="w two"><h2>Status and learnings</h2><div>
+      <p>Backed is in active development. Most of these designs are implemented; the rest ship in stages with the dev team, and I keep iterating with feedback from new users.</p>
+      <p><b>Web3 design is trust design.</b> Users rely on code they can't read, so the interface has to make that trust visible.</p>
+      <p><b>Constraints create clarity.</b> The limits of HeroUI and Chart.js pushed the design simpler than it would have been without them.</p>
+      <p><b>Systems thinking matters.</b> A button color change shouldn't take three days, so tokens, components and flows share one source of truth.</p>
+      <p><b>Collaboration changes outcomes.</b> Design reviews with the four developers caught decisions that wouldn't have shipped cleanly.</p>
+      <p><b>Users vary more than personas suggest.</b> Simple defaults first, advanced controls one click away.</p>
+    </div></div>
+  </section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-carbazaar"><span class="mono muted" style="font-size:12px">Next case study</span><b>CarBazaar: one place for luxury car auctions →</b></a></div></section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- CASE STUDY: CARBAZAAR -->
+<template id="p-cs-carbazaar">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
+    <div class="w">
+      <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
+      <p class="mono muted" style="font-size:12px;margin:16px 0 12px">Case study · B2B luxury car auctions · June – August 2023</p>
+      <h1 class="h-lg" style="max-width:940px">CarBazaar: one place for European dealers to source, bid and track luxury cars</h1>
+      <p class="lead">Dealers were juggling 3 to 5 auction sites with inconsistent data, manual request tracking and no idea where a request stood. I designed one platform for discovering, bidding on and procuring premium vehicles.</p>
+      <div class="facts-row">
+        <div><span>Role</span>Senior Product Designer, Max Holding</div>
+        <div><span>Users</span>Luxury car dealers and platform admins</div>
+        <div><span>Timeline</span>6 weeks, June – August 2023</div>
+        <div><span>Platform</span>Web app, B2B</div>
+      </div>
+      <div class="results">
+        <div><b>10</b><span>interviews: 5 dealers and 5 platform admins</span></div>
+        <div><b>90%</b><span>struggled with manual searches across fragmented platforms</span></div>
+        <div><b>3–5 → 1</b><span>auction tools consolidated into one dashboard</span></div>
+        <div><b>[METRIC]</b><span>[pilot result, e.g. manual request processing cut by X%]</span></div>
+      </div>
+      <figure class="shot" style="margin-top:40px"><img src="media/cb-cover.webp" alt="CarBazaar24 landing page" loading="lazy"></figure>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="problem" data-spec="case.problem">
+    <div class="w two"><h2>Problem and goals</h2><div>
+      <p>European luxury car dealers source inventory across a patchwork of auction platforms with inconsistent data, manual request tracking and no visibility into where a request stands. They miss auctions, source slowly and can't show clients reliable provenance. In interviews, dealers reported spending [hours per week] on tool-switching instead of closing deals.</p>
+      <p class="quote">Consolidate auctions, automate request workflows, and give dealers real-time status across the procurement pipeline.</p>
+    </div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="process" data-spec="case.process · 6 weeks">
+    <div class="w"><h2 style="margin-bottom:12px">Six weeks, five phases</h2><div class="phases" data-phases="cb"></div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="challenges" data-spec="case.challenges · 4 cards">
+    <div class="w"><h2 style="margin-bottom:24px">Business challenges</h2><div class="card-grid" data-cards="challenges"></div>
+      <p style="margin-top:24px"><b>Who it's for.</b> Independent and mid-size European luxury car dealers (25–55) who source 10–50+ vehicles a month across several auction platforms, and the admins who manage inventory, dealer verification and auctions.</p></div>
+  </section>
+  <section class="sec cs-sec" data-sec="research" data-spec="case.research · observations">
+    <div class="w"><h2 style="margin-bottom:12px">User research</h2><p>I ran 10 semi-structured interviews, 45 minutes each: 5 active dealers and 5 platform administrators. Each walked through their real procurement workflow, the tools they use and where they get stuck. Five patterns came up again and again, and they set the feature priorities.</p>
+      <div class="obs" data-obs></div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="personas" data-spec="case.personas · 4 + primary">
+    <div class="w"><h2 style="margin-bottom:24px">Personas</h2>
+      <div class="quote-grid" data-quotes></div>
+      <div class="primary-persona">
+        <div class="pp-head"><span class="tag">Primary persona</span><h3>Markus Engel, 38</h3><p>Independent luxury car dealer, Munich. MBA in Automotive Management, 12 years in the industry, sources 20–30 premium vehicles a month across European auctions.</p></div>
+        <div class="pair"><div><h4>Goals</h4><ul class="ticks" data-list="goals"></ul></div><div><h4>Pain points</h4><ul class="ticks warn" data-list="pains"></ul></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="empathy-map" data-spec="case.empathy · 4 quadrants">
+    <div class="w"><h2 style="margin-bottom:24px">Empathy map</h2><div class="empathy" data-empathy></div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="competitive-analysis" data-spec="case.competitive · table">
+    <div class="w"><h2 style="margin-bottom:12px">Competitive analysis</h2><p>No competitor covered requests, crawling and recommendations together. These became CarBazaar's unique features.</p>
+      <div class="tbl-wrap"><table class="ba" data-comp></table></div>
+      <div class="card-grid" data-cards="features" style="margin-top:24px"></div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="information-architecture" data-spec="case.ia · image">
+    <div class="w"><h2 style="margin-bottom:12px">Information architecture</h2><p>Six top-level areas: Auctions, My Cars, My Requests, Profile, Blog and About. Card sorting decided what sits where.</p>
+      <figure class="shot"><img src="media/cb-ia.webp" alt="CarBazaar information architecture" loading="lazy"></figure></div>
+  </section>
+  <section class="sec cs-sec" data-sec="wireframes" data-spec="case.wireframes">
+    <div class="w"><h2 style="margin-bottom:12px">Wireframes</h2><p>Low-fidelity layouts locked the hierarchy before any styling: hero, most popular cars, search and filter, auction lists.</p>
+      <figure class="shot"><img src="media/cb-landing.webp" alt="CarBazaar landing page wireframe" loading="lazy"></figure></div>
+  </section>
+  <section class="sec cs-sec" data-sec="high-fidelity" data-spec="case.hifi · gallery">
+    <div class="w"><h2 style="margin-bottom:24px">High-fidelity screens</h2><div class="gallery" data-gallery="cb"></div></div>
+  </section>
+  <section class="sec cs-sec" data-sec="prototype" data-spec="case.prototype · video">
+    <div class="w"><h2 style="margin-bottom:24px">Prototype</h2><figure class="shot"><video src="media/cb-prototype.mp4" muted loop playsinline controls preload="metadata" aria-label="CarBazaar clickable prototype walkthrough"></video></figure></div>
+  </section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-azki"><span class="mono muted" style="font-size:12px">Next case study</span><b>Azki: three connected panels for selling insurance →</b></a></div></section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- CASE STUDY: generic draft (filled from data) -->
+<template id="p-cs-draft">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
+    <div class="w">
+      <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 12px"><p class="mono muted" style="font-size:12px;margin:0" data-k="meta"></p><span class="draft">Draft · content to come</span></div>
+      <h1 class="h-lg" style="max-width:900px" data-k="title"></h1>
+      <p class="lead" data-k="lead"></p>
+      <div class="facts-row" data-k="facts"></div>
+      <div class="results" data-k="results"></div>
+      <div class="slot" style="margin-top:40px;aspect-ratio:16/8;border-radius:24px" data-k="slot"></div>
+    </div>
+  </section>
+  <section class="sec cs-sec" data-sec="problem" data-spec="case.problem"><div class="w two"><h2>The problem</h2><div data-k="problem"></div></div></section>
+  <section class="sec cs-sec" data-sec="what-i-did" data-spec="case.work"><div class="w two"><h2>What I did</h2><div data-k="did"></div></div></section>
+  <section class="sec cs-sec" data-sec="outcome" data-spec="case.outcome"><div class="w two"><h2>Outcome</h2><div data-k="outcome"></div></div></section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" data-k="next"></a></div></section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- ABOUT -->
+<template id="p-about">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="intro" data-spec="page.about · portrait + bio">
+    <div class="w"><div class="about-row">
+      <div class="portrait slot" style="--slot-ink:var(--text-3)">Portrait</div>
+      <div style="flex:1 1 420px;display:flex;flex-direction:column;gap:20px">
+        <span class="tag">About</span>
+        <h1 class="h-lg" style="font-size:clamp(36px,4.6cqi,64px)">Designer first. Ships like an engineer.</h1>
+        <p class="lead">Senior Product Designer with 8+ years of experience designing fintech, DeFi, insurance and enterprise products for institutional and retail users. With a Master's in Artificial Intelligence and a Bachelor's in Software Engineering, I design with a clear picture of what engineering can build.</p>
+        <p class="lead">Today I'm a Senior Product Designer at MORS. I ship my own UI to production with Claude Code and the Figma MCP, build design systems from scratch, and write the AI workflows that keep coding agents on the system. Before that I led a team of 4 designers.</p>
+        <div class="facts" style="margin-top:8px">
+          <div><span>Based in</span>Milan, Italy · open to relocation: Germany, Netherlands</div>
+          <div><span>Languages</span>English (fluent), Persian (native), Italian (basic, everyday conversation), German (A1, actively learning)</div>
+          <div><span>Works in</span>Figma, Claude Code, Figma MCP, Storybook, Tokens Studio, Git</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+  <section class="sec" data-sec="experience" data-spec="list · timeline" style="padding-bottom:96px">
+    <div class="w"><h2 class="h-md" style="font-size:32px;margin-bottom:24px">Experience</h2>
+      <div class="timeline">
+        <div><span>Jan 2024 – now</span><div><b>MORS · Senior Product Designer</b><p>Lead design for two DeFi trading products for institutional traders and advanced retail users. Built the design system 0→1, ship 40+ components to production with Claude Code and the Figma MCP (handoff ~2 weeks → 1–2 days), wrote the agent skill and guardrails, and mentor a designer.</p></div></div>
+        <div><span>Jun – Nov 2026</span><div><b>Gold trading platform (confidential) · Product Designer, freelance</b><p>Precious-metals trading: iOS/Android app, web app and marketing site. Trading, wallet, AI-assisted KYC, junior accounts and a multi-seller marketplace, from PRD to high-fidelity UI.</p></div></div>
+        <div><span>Sep 2023 – Feb 2024</span><div><b>Neperia Group · Product Designer, freelance</b><p>Sole designer modernizing three enterprise SaaS products in 6 months (TradeUp, Managy, KPS): 60–100 data-heavy screens and a Radix-based design system for TradeUp.</p></div></div>
+        <div><span>Oct 2023 – Jan 2024</span><div><b>Max Holding · UI/UX Team Lead, freelance</b><p>Led a team of 4 designers: 1-on-1s, performance reviews and hiring input.</p></div></div>
+        <div><span>Nov 2022 – Sep 2023</span><div><b>Max Holding · Senior Product Designer</b><p>Led design for Azki, a B2B2C insurance platform: sales conversion 20% → 60%, user errors 40% → 10%, 70% of back-office teams off legacy workflows. Designed a dealership platform and contributed to 5 product launches.</p></div></div>
+        <div><span>Oct 2021 – Nov 2022</span><div><b>Arsh · UX/UI Designer</b><p>Sole designer for Jammin, Bamano and a civic services app; built the main product's design system and ran interviews, usability tests and audits.</p></div></div>
+        <div><span>2018 – 2021</span><div><b>Earlier experience</b><p>Digital banking product (sole designer), a nutrition app redesign for 20,000+ users (+60% engagement), education portals and a design internship.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec" data-sec="education" data-spec="list · education + publication" style="padding-bottom:96px">
+    <div class="w"><h2 class="h-md" style="font-size:32px;margin-bottom:24px">Education and research</h2>
+      <div class="timeline">
+        <div><span>2020 – 2022</span><div><b>Master's in Artificial Intelligence</b><p>Kharazmi University</p></div></div>
+        <div><span>2014 – 2018</span><div><b>Bachelor's in Software Engineering</b><p>Shahid Chamran University of Ahvaz</p></div></div>
+        <div><span>2025</span><div><b>ResViT: A Hybrid Model for Robust Deepfake Video Detection</b><p>IEEE International Conference CSR 2025 · <a href="https://ieeexplore.ieee.org/document/11130110">Read the paper ↗</a></p></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec" data-sec="how-i-work" data-spec="grid · 4" style="padding-bottom:112px">
+    <div class="w"><h2 class="h-md" style="font-size:32px;margin-bottom:24px">How I work</h2>
+      <div class="principles" style="margin-top:0">
+        <div><b>Start from the system.</b><p>Tokens and components first, so every new screen is faster and consistent.</p></div>
+        <div><b>Prototype in code.</b><p>Real states, real data shapes, real screen widths, reviewed in the browser.</p></div>
+        <div><b>Measure the drift.</b><p>Storybook, a UI catalog and checks tell us when code leaves the design.</p></div>
+        <div><b>Keep people in the loop.</b><p>AI drafts and builds; a person approves anything that touches money or users.</p></div>
+      </div>
+    </div>
+  </section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- CONTACT -->
+<template id="p-contact">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="intro" data-spec="page.contact" style="padding-bottom:112px">
+    <div class="w">
+      <span class="tag">Contact</span>
+      <h1 class="h-xl" style="margin-top:16px;font-size:clamp(48px,8cqi,120px)">Let's talk.</h1>
+      <p class="lead">Open to Senior Product Designer roles in fintech, crypto and design-systems teams. Based in Milan, open to relocation to Germany or the Netherlands.</p>
+      <div class="contact-grid">
+        <a href="mailto:aanahita.aaria@gmail.com"><span>Email</span><b>aanahita.aaria@gmail.com</b></a>
+        <a href="https://www.linkedin.com/in/anahita-aria"><span>LinkedIn</span><b>anahita-aria ↗</b></a>
+        <a href="media/AnahitaAria_SeniorProductDesigner_CV_2026.pdf" download><span>CV</span><b>Download PDF ↓</b></a>
+        <a href="https://www.behance.net/anahitaaria2"><span>Behance</span><b>anahitaaria2 ↗</b></a>
+        <a href="https://dribbble.com/aria_anahita"><span>Dribbble</span><b>aria_anahita ↗</b></a>
+        <div><span>Phone</span><b>+39 351 345 6916</b></div>
+      </div>
+    </div>
+  </section>
+  <slot-foot></slot-foot>
+</template>
+
+<!-- SYSTEM -->
+<template id="p-system">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="intro" data-spec="page.system">
+    <div class="w"><span class="tag">For Claude Code</span><h1 class="h-lg" style="margin-top:12px">Tokens and components.</h1><p class="lead">The parts every page above is built from, in both themes. This is the handoff: the real site should use these names.</p></div>
+  </section>
+  <section class="sec cs-sec" data-sec="colors" data-spec="tokens.color"><div class="w"><h2 style="margin-bottom:24px">Color</h2><div class="sw-grid" data-swatches></div></div></section>
+  <section class="sec cs-sec" data-sec="type" data-spec="tokens.type"><div class="w"><h2 style="margin-bottom:24px">Type</h2>
+    <div class="type-row"><span>display · Space Grotesk 600 · 132 / -5%</span><b style="font:600 64px/1 var(--font-display);letter-spacing:-.05em">Shipped.</b></div>
+    <div class="type-row"><span>h-lg · Space Grotesk 600 · 72 / -4.5%</span><b style="font:600 44px/1 var(--font-display);letter-spacing:-.045em">Selected work.</b></div>
+    <div class="type-row"><span>h-md · Space Grotesk 600 · 56 / -3.5%</span><b style="font:600 32px var(--font-display);letter-spacing:-.035em">One card, token to production.</b></div>
+    <div class="type-row"><span>lead · Inter 400 · 20 / 1.55</span><p class="lead" style="margin:0">Senior Product Designer in Milan.</p></div>
+    <div class="type-row"><span>label · JetBrains Mono 12</span><span class="mono" style="width:auto;color:var(--text-2)">Build progress · 01 — 05</span></div>
+  </div></section>
+  <section class="sec cs-sec" data-sec="components" data-spec="components"><div class="w"><h2 style="margin-bottom:24px">Components</h2>
+    <div class="comp-row"><a class="btn btn-solid" href="#system">Primary <span class="ar">↗</span></a><a class="btn btn-line" href="#system">Secondary <span class="ar">↓</span></a><button type="button" class="xray-btn" aria-pressed="false">X-ray</button><span class="found"><i></i>0/5 found</span><span class="draft">Draft</span></div>
+    <div class="comp-row"><div class="tags" style="padding:0;margin:0"><span>Tag</span><span>Design systems</span></div><span class="tag">Eyebrow</span><span class="side-tag" style="position:static"><span>Section tag</span><i></i></span></div>
+    <div class="comp-row" style="align-items:stretch"><div class="stat" style="min-width:180px"><b>131</b><span>stat</span></div><div class="tool" style="min-height:0;max-width:320px"><span class="f">tool card</span><b>Title</b><p>Body text.</p></div><div class="wn-card" style="max-width:300px"><span class="new">New</span><b>What's New card</b><p>Shown in the build section.</p><span class="try">Try it</span></div></div>
+  </div></section>
+  <section class="sec cs-sec" data-sec="motion" data-spec="tokens.motion" style="padding-bottom:112px"><div class="w two"><h2>Motion</h2><div>
+    <p><b>3D object.</b> Real CSS 3D: the three layers bob on their own, tilt with the pointer, and spread apart on hover. In the real site this can move to React Three Fiber for lighting and depth.</p>
+    <p><b>Lens.</b> A disc that inverts the headline with a blend mode and drifts across it over 9s.</p>
+    <p><b>Entrances.</b> 14px rise with fade, .45s ease-out. Cards lift 4px on hover.</p>
+    <p><b>Reduced motion.</b> Every loop stops and every element sits in its final place.</p>
+  </div></div></section>
+  <slot-foot></slot-foot>
+</template>
+
+<script>
+// ---------- data ----------
+const CASES = [
+  { id:'cs-vibe', f:['fintech','system'], meta:'Design system · 2026 · in production', t:'An AI-native design system for a DeFi trading platform', d:'I mapped Figma to code, shipped the UI myself and taught the AI agents to build with the system.', m:[['131','PRs merged'],['~46','primitives built'],['1–2 days','component handoff']], tags:['Design systems','Claude Code','Storybook'], slot:'Storybook foundations and the What\'s New card', bg:'--slot-a' },
+  { id:'cs-backed', f:['fintech','system'], meta:'DeFi governance and vaults · 2024 – present', t:'Backed: a DeFi protocol experts respect and first-timers can use', d:'Vault automation, governance and rebasing yield, redesigned with simple defaults first and advanced controls one click away.', m:[['7 → 3','steps in core flows'],['40%','faster shipping'],['5','user segments']], tags:['DeFi','Governance','Design system'], img:'media/backed-cover.webp', bg:'--slot-b' },
+  { id:'cs-carbazaar', f:['enterprise'], meta:'B2B luxury car auctions · 2023', t:'CarBazaar: one place to source, bid and track luxury cars', d:'Dealers juggled 3 to 5 auction sites. This consolidates them into one dashboard for sourcing, bidding and requests.', m:[['10','interviews'],['3–5 → 1','auction tools'],['6 weeks','to prototype']], tags:['B2B','Research','Marketplace'], img:'media/cb-cover.webp', bg:'--slot-d' },
+  { id:'cs-azki', f:['enterprise'], meta:'B2B2C insurance · 2022–2023', t:'Azki: three connected panels for selling insurance', d:'Admin, seller and back-office panels redesigned around how operators and sellers actually work.', m:[['20→60%','conversion'],['40→10%','user errors'],['70%','team adoption']], tags:['B2B2C','Research','Enterprise'], slot:'Seller and back-office panels', bg:'--slot-c' },
+  { id:'cs-gold', f:['fintech','system'], meta:'Precious-metals trading · 2026 · freelance', t:'A gold trading platform, from PRD to high-fidelity UI', d:'Trading, wallet, AI-assisted KYC, junior accounts and a marketplace for gold and jewelry galleries.', m:[['20+','products benchmarked'],['3','surfaces'],['0→1','design system']], tags:['Fintech','Mobile','Marketplace'], slot:'Mobile trading and KYC screens', bg:'--slot-d' },
+];
+const DRAFTS = {
+  'cs-azki': { meta:'Case study · B2B2C insurance · Max Holding · 2022–2023', title:'Azki: three connected panels for selling insurance', lead:'A B2B2C insurance platform with admin, seller and back-office interfaces, redesigned around how operators and sellers actually work.',
+    facts:[['Role','Senior Product Designer, design lead for Azki'],['Company','Max Holding'],['Timeline','Nov 2022 – Sep 2023'],['Surfaces','Admin, seller and back-office panels']], results:[['20→60%','sales conversion'],['40→10%','user errors'],['70%','of back-office teams off legacy workflows']],
+    problem:'<p>[Where sellers and operators lost time or made errors across the three panels. Add one example screen or moment.]</p>', did:'<p>I led design across the admin, seller and back-office interfaces. [Two or three decisions with their trade-offs, and the research behind them: usability tests, personas, user flows.]</p>', outcome:'<p>Sales conversion rose from 20% to 60%, user errors fell from 40% to 10%, and 70% of back-office teams moved off legacy workflows. [How each was measured.]</p>', next:['cs-gold','A gold trading platform, from PRD to high-fidelity UI'] },
+  'cs-gold': { meta:'Case study · Precious-metals trading · Freelance · 2026 · Confidential', title:'A gold trading platform, from PRD to high-fidelity UI', lead:'Gold, silver and copper trading, a wallet and portfolio, AI-assisted KYC, junior accounts and a multi-seller marketplace for gold and jewelry galleries.',
+    facts:[['Role','Product Designer, freelance, end to end'],['Timeline','June – November 2026'],['Surfaces','iOS/Android app, web app, marketing site'],['Tools','Figma libraries, Claude with the Figma MCP']], results:[['20+','products in the competitive UX research'],['3','surfaces from one system'],['3','connected Figma libraries: system, icons, charts']],
+    problem:'<p>Buying high-value goods online needs trust at every step: verification, checkout, pickup and delivery. [Who the platform is for and what made this hard.]</p>', did:'<p>I ran competitive UX research across 20+ products, including Chrono24, 1stDibs, Etsy, Amazon and Argos, to shape trust, checkout, pickup and delivery patterns for high-value goods.</p><p>I took the work from a detailed PRD through information architecture, user flows and wireframes to high-fidelity UI. The design system, icon library and chart library are connected Figma libraries, and I used Claude with the Figma MCP to generate wireframes against them.</p><p>KYC uses progressive verification with AI assistance, and junior accounts let parents open accounts for children.</p>', outcome:'<p>[Where the project stands and what you would measure. Screens stay private unless the client agrees.]</p>', next:['cs-vibe','An AI-native design system for a DeFi trading platform'] },
+};
+
+const RICH = {
+  backedPhases:[['01','Understand','Mapped the protocol\u2019s mechanics (rebasing, vault cycles, NFTs, governance) to get a clear mental model before designing anything.'],['02','Define','Translated complex token behavior into user goals, success states, guardrails and information hierarchy.'],['03','Explore','Sketched and validated options for staking, wrapping, NFT creation, merging and proposals through rapid technical reviews.'],['04','Systemize','Built a scalable design system with reusable components, patterns and tokens to support fast protocol iteration.'],['05','Refine','High-fidelity prototypes, edge-case testing, and clarity and predictability in every interaction.']],
+  cbPhases:[['Weeks 1–2','Empathy','User research, interviews, competitive analysis'],['Weeks 2–3','Define','Personas, empathy map, user journey'],['Weeks 3–4','Ideate','User flow, card sorting, information architecture'],['Weeks 4–6','Design','Wireframes, high-fidelity design, prototype'],['Weeks 5–6','Test','Feedback, conclusions, future concepts']],
+  personas:[
+    ['Expert','New to Backed','A highly experienced DeFi user, exploring Backed for the first time.',['Efficient staking, wrapping and governance flows','Transparent explanation of Babe, Equity and NFTs','A clear dashboard of vaults and APRs'],['No in-depth documentation or walkthrough','Confusion around auto-compounding and reward logic','Frustration with oversimplified UX']],
+    ['Expert','Existing user','Holds Equity tokens and has used Babe; now expects real governance tools.',['Advanced portfolio and reward tracking','Full activity history and auditability','Visibility into governance and the roadmap'],['Weak communication and feedback loops','No benefits for early adopters','Limited control despite prior investment']],
+    ['Beginner','New to Backed','New to both DeFi and Backed, likely joined through a friend or community.',['Beginner-friendly, ideally interactive onboarding','Clear terminology and contextual help','Few decisions, with safe defaults'],['Overwhelmed by technical terms','Fear of funds getting stuck or making errors','Low confidence and trust']],
+    ['Moderate','New to Backed','Average DeFi experience, coming to Backed for more yield options.',['Clear onboarding and visual walkthrough','Vault comparison tools and feature guides','Guided, confident first interactions'],['Token interactions (stake, wrap, NFT) are hard to follow','Anxiety about irreversible mistakes','Overload from unfamiliar terms']],
+    ['Moderate','Existing user','Has used Backed but not deeply, and may have stepped away for a while.',['A summary of changes and benefits','Personal asset history and performance','Re-engagement without relearning the product'],['Left in the dark about new features','Worried changes will break old flows','Distrust from a lack of transparency']]],
+  prio:[['Deposit','All personas','Get started; grow portfolio','Confusing workflows for beginners','High'],['Withdraw','All personas','Access funds easily','Unclear process; high gas costs','High'],['Onboarding','Beginners and intermediate (new)','Build confidence','Overwhelming UX; unclear terminology','High'],['Staking','All personas','Earn rewards steadily','Complex UX; high gas costs','High'],['Reward mechanisms','All personas','Unlock NFT utility','Missed opportunities; low visibility','High'],['Portfolio analytics','Intermediate and experts','Track performance','No central tracking; unclear ROI','High'],['Wrapping and unwrapping','Intermediate and experts','Manage assets efficiently','Confusing flows; high gas fees','Medium'],['Governance tools','Intermediate and experts (existing)','Shape the platform','Opaque governance; no execution layer','Medium'],['Gas fee optimization','All personas','Reduce transaction costs','High gas discourages engagement','Medium'],['Equity token management','Intermediate and experts (existing)','Stake and govern efficiently','Manual tracking; unclear impact','Medium'],['Tutorials, docs and test mode','Beginners and intermediate','Learn and test safely','Poor docs; reliance on Discord','Medium']],
+  vids:[['media/backed-dashboard.mp4','Dashboard','One screen for the user\u2019s position: real-time Net APR, total holdings and recent activity across vaults, with charts for deposits, withdrawals and staking.'],['media/backed-vaultlist.mp4','Vaults list','Every vault as a card with status, APR, deposit capacity and the user\u2019s balance, to compare, filter and jump in. It scales as vaults are added.'],['media/backed-vaultpage.mp4','Vault details','The vault\u2019s metrics, the user\u2019s Babe, Wrapped Babe and Staked Babe balances, a deposit module, performance charts and transaction history.'],['media/backed-governance.mp4','Governance','Voting power, proposal status, quorum and past decisions on one screen. Locking tokens for veEQ power is one flow with a duration slider, not a wizard.']],
+  challenges:[['Crawling data consistency','Auction platforms use different formats, structures and update cycles. The gaps break dealer trust and cause missed auctions.'],['Validating dealers','Verifying dealers across borders needs an identity flow that balances security with onboarding speed.'],['Managing auction inventory','Keeping listings accurate and real-time across crawled sources, without duplicate or stale entries.'],['Validating purchases','Transparent purchase verification so buyers trust high-value transactions.']],
+  obs:[[90,'struggle with manual searches across fragmented auction platforms','4/5 dealers · 5/5 admins'],[80,'of dealers rely on limited inventory sources','4/5 dealers'],[60,'of dealers have no way to request specific inventory','3/5 dealers'],[50,'face transparency gaps in vehicle histories and pricing','3/5 dealers · 2/5 admins'],[30,'struggle to keep up with inventory changes and market trends','1/5 dealers · 2/5 admins']],
+  quotes:[['I need one place to find the best deals, not ten.','Senior manager, luxury dealership'],['I can\u2019t compete if I don\u2019t see the inventory first.','Independent dealer, Milan'],['Keeping inventory accurate across crawled sources is a nightmare.','Platform admin, auto auction group'],['Every unverified purchase is a liability for us.','Operations lead, EU auto exchange']],
+  goals:['Cut vehicle sourcing from 8+ hours a week to under 3 with one platform.','Real-time visibility into request status and auction timelines.','Broader European inventory for rare and premium models.'],
+  pains:['Spends 40% of work time across 3–5 auction platforms with different interfaces.','Tracks requests in spreadsheets and email threads.','Misses time-sensitive auctions without real-time notifications.','Can\u2019t verify vehicle history, so hesitates on high-value bids.'],
+  empathy:[['Thinks',['There has to be a way to bring all these auction sources into one workflow.','Every hour searching is an hour not closing deals.','With verified histories upfront, I\u2019d bid with far more confidence.']],['Feels',['Overwhelmed by constant switching between platforms.','Anxious about missing time-sensitive auctions.','Skeptical of data accuracy after past inconsistent listings.']],['Does',['Checks 3–5 platforms every morning, 1–2 hours of manual search.','Keeps a spreadsheet of requests and their status.','Calls platform support to verify listings.']],['Says',['\u201cI spend half my morning checking three sites for new listings.\u201d','\u201cLast month I missed a rare Porsche auction because the email came 4 hours late.\u201d','\u201cIf one platform did what I need five for, I\u2019d switch immediately.\u201d']]],
+  comp:{cols:['CarBazaar24','Auto1','Copart'],rows:[['Request a car',[1,0,0]],['Crawling auctions',[1,0,0]],['Detailed vehicle history reports',[1,1,0]],['AI-powered auction recommendations',[1,0,0]],['Integrated auction management tools',[1,0,1]]]},
+  features:[['Automated auction creation','A crawler pulls listings from external auction sites and creates them automatically, so inventory grows without manual entry.'],['Requesting desired cars','Dealers request specific vehicles that feed future auctions, so they influence what comes up for bid.'],['Rule-based request handling','Admins set rules that update request status automatically, cutting manual processing.'],['One platform','Auctions, requests and inventory tracking in one hub, replacing the 3 to 5 tools dealers juggled.']],
+  gallery:[['media/cb-auctions.webp','Auctions list with search and filters'],['media/cb-auction.webp','Auction detail and bidding'],['media/cb-car-details.webp','Car details: specs, equipment and documents'],['media/cb-g-dashboard.webp','Admin dashboard'],['media/cb-g-orders.webp','Orders'],['media/cb-g-new-car.webp','Request a new car'],['media/cb-g-announcements.webp','Announcements'],['media/cb-g-profile.webp','Profile'],['media/cb-login.webp','Sign in']],
+};
+// ---------- animated flows: nodes [kind,class,x,y,w,h,lines], edges [points], labels [x,y,text,anchor] ----------
+const FLOWS = {
+  gov:{ h:836, merge:[10,11,12,13,14],
+    stages:[[40,'Proposal created','1–2 days'],[150,'Temp-check','1–2 weeks'],[275,'BIP','1–3 days'],[470,'Voting active','3–10 days'],[578,'Voting ends',''],[684,'Timelock','3.5 days']],
+    n:[['r','',245,46,140,52,['Review']],['r','',245,156,140,52,['Off-chain vote']],['r','',245,281,140,66,['Review']],['r','ok',245,374,140,44,['Approved']],['r','no',450,298,120,44,['Rejected']],['r','',245,476,140,52,['Active']],['r','ok',245,584,140,44,['Success']],['r','no',450,584,120,44,['Defeated']],['r','',245,690,140,52,['Queued']],['r','done',245,798,140,52,['Executed']],['r','',460,798,150,52,['Canceled']]],
+    e:[[245,72,245,130],[245,182,245,248],[245,314,245,352],[315,298,390,298],[245,396,245,450],[245,502,245,562],[245,532,450,532,450,562],[245,606,245,664],[245,716,245,772],
+       [315,46,596,46,596,798,535,798],[315,156,596,156,596,190],[315,264,596,264,596,290],[510,298,596,298,596,330],[315,476,596,476,596,510],[510,584,596,584,596,620]], l:[] },
+  withdraw:{ h:840, stages:[],
+    n:[['c','dot',320,34,30,0,['Enter']],['r','',320,112,150,44,['Connect wallet']],['r','',320,204,180,84,['Dashboard:','balance, history,','claim options']],['d','q',130,350,62,0,['Withdraw?']],['d','q',320,350,62,0,['Cancel','withdraw?']],['d','q',510,350,62,0,['Claim?']],['r','',130,500,150,130,['Select vault','Select chain','Select token','Add amount','Review']],['d','q',320,510,62,0,['Confirm','cancel?']],['d','q',510,510,62,0,['Confirm','claim?']],['r','ok',130,640,150,54,['Transaction','confirmation']],['r','ok',320,640,120,46,['Success']],['r','ok',510,640,120,46,['Success']],['r','ev',415,728,150,46,['Event view']],['c','dot',415,806,30,0,['End']]],
+    e:[[320,64,320,90],[320,134,320,162],[230,204,130,204,130,288],[320,246,320,288],[410,204,510,204,510,288],[68,350,40,350,40,180,230,180],[130,412,130,435],[130,565,130,613],[55,640,16,640,16,180,230,180],[205,640,232,640,232,500,205,500],[382,350,448,350],[320,412,320,448],[510,412,510,448],[572,510,604,510,604,180,410,180],[320,572,320,617],[510,572,510,617],[320,663,320,728,340,728],[510,663,510,728,490,728],[415,751,415,776]],
+    l:[[54,340,'No','middle'],[140,428,'Yes','start'],[24,592,'Success','start'],[224,592,'Failed','end'],[415,340,'No','middle'],[330,434,'Yes','start'],[520,434,'Yes','start'],[586,500,'No','middle'],[330,598,'Yes','start'],[520,598,'Yes','start']] },
+};
+function flowSvg(f, id){
+  const path = (e) => { const P = []; for (let i = 0; i < e.length; i += 2) P.push([e[i], e[i+1]]); let d = `M${P[0]}`;
+    for (let i = 1; i < P.length; i++) { const [x,y] = P[i], n = P[i+1]; if (!n) { d += `L${x} ${y}`; break; } const [a,b] = P[i-1], r = 14, s = (u,v) => Math.sign(v-u)*Math.min(r, Math.abs(v-u)/2); d += `L${x - s(a,x)} ${y - s(b,y)}Q${x} ${y} ${x + s(x,n[0])} ${y + s(y,n[1])}`; } return d; };
+  const text = (x, y, t, c='') => t.map((s,i) => `<text class="fl-t${c}" x="${x}" y="${y + 5 + (i - (t.length-1)/2)*20}">${s}</text>`).join('');
+  const node = ([k,c,x,y,w,hh,t]) => (k === 'r' ? `<rect class="fl-n ${c}" x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="12"/>` : k === 'c' ? `<circle class="fl-n ${c}" cx="${x}" cy="${y}" r="${w}"/>` : `<rect class="fl-n ${c}" x="${x-44}" y="${y-44}" width="88" height="88" rx="10" transform="rotate(45 ${x} ${y})"/>`) + text(x, y, t, c === 'dot' || c === 'done' ? ' dk' : '');
+  return `<svg viewBox="0 0 620 ${f.h}" aria-hidden="true"><defs><marker id="ah-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="var(--text-3)" stroke-width="1.6"/></marker></defs>`
+    + f.e.map((e,i) => `<path class="fl-e" d="${path(e)}" ${f.merge?.includes(i) ? '' : ` marker-end="url(#ah-${id})"`}/>`).join('')
+    + f.e.map((e,i) => `<path class="fl-p" pathLength="100" d="${path(e)}" style="animation-delay:${(i * .37 % 3.6 - 3.6).toFixed(2)}s"/>`).join('')
+    + f.n.map(node).join('') + f.l.map(([x,y,t,a]) => `<text class="fl-l" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`).join('')
+    + f.stages.map(([y,t,d]) => `<text class="fl-s" x="0" y="${y+4}">${t}</text><text class="fl-d" x="0" y="${y+24}">${d}</text>`).join('') + '</svg>';
+}
+function wireFlows(root){
+  root.querySelectorAll('[data-flow]').forEach(el => { el.innerHTML = flowSvg(FLOWS[el.dataset.flow], el.dataset.flow); });
+  root.querySelectorAll('.fc').forEach(fc => {
+  const box = fc.closest('.w'), btns = box.querySelectorAll('[data-fc]'), count = box.querySelector('[data-fc-count]'), n = fc.children.length; let at = 0;
+  const go = (i) => { const s = fc.children[Math.max(0, Math.min(n-1, i))]; fc.scrollTo({ left: s.offsetLeft - fc.children[0].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  btns.forEach(b => b.onclick = () => go(at + +b.dataset.fc));
+  fc.addEventListener('keydown', (e) => { if (e.target !== fc || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); go(at + (e.key === 'ArrowRight' ? 1 : -1)); });
+  fc.addEventListener('scroll', () => { const max = fc.scrollWidth - fc.clientWidth; const i = max > 0 ? Math.round(fc.scrollLeft / max * (n-1)) : 0; if (i === at) return; at = i; count.textContent = `${i+1} / ${n}`; btns[0].disabled = i === 0; btns[1].disabled = i === n-1; }, { passive: true }); });
+}
+function fillRich(root){
+  const q = (sel) => root.querySelector(sel); const esc = (t) => t;
+  const set = (sel, html) => { const el = q(sel); if (el) el.innerHTML = html; };
+  set('[data-phases="backed"]', RICH.backedPhases.map(([n,t,d]) => `<div><span class="lights" aria-hidden="true"><i></i><i></i></span><span class="ring" aria-hidden="true"></span><small>${n}</small><b>${t}</b><p>${d}</p></div>`).join(''));
+  wireFlows(root);
+  const lit = q('.phases.lit');
+  if (lit) { lit.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; lit.classList.add('on'); for (const c of lit.children) { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); } }); lit.addEventListener('pointerleave', () => lit.classList.remove('on')); }
+  set('[data-phases="cb"]', RICH.cbPhases.map(([n,t,d]) => `<div><small>${n}</small><b>${t}</b><p>${d}</p></div>`).join(''));
+  const bub = (d) => `<svg viewBox="${d[0]}" aria-hidden="true"><path transform="${d[1]}" d="M40 0C62 0 80 18 80 40C80 62 58 85 40 95C22 85 0 62 0 40C0 18 18 0 40 0Z"/></svg>`;
+  const pcol = (h, s, l) => `<div><h4>${h}</h4><small>${s}</small><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  set('[data-personas="backed"]', RICH.personas.map(([lv,st,sum,needs,pains], i) => { const old = st.startsWith('Existing'), src = `media/persona-${lv.toLowerCase()}-${old ? 'existing' : 'new'}`;
+    return `<article class="persona${i === 1 || i === 4 ? ' flip' : ''}"><div class="p-bubbles" aria-hidden="true"><span class="p-bub a">${bub(['0 0 80 108','rotate(-27 40 40)'])}<img src="${src}-a.webp" alt=""><i></i></span><span class="p-bub b">${bub(['0 0 58 90','rotate(8 29 29) scale(.725)'])}<img src="${src}-b.webp" alt=""><i></i></span></div><div class="p-head"><div><h3>${lv}</h3><span class="p-tag${old ? ' old' : ''}">${st}</span></div><div class="p-sum"><b>Summary</b><p>${sum}</p></div></div><div class="p-cols">${pcol('Needs','List of things that may be required to use the product or service',needs)}${pcol('Pain points & objections','List of points of frustration that the user has encountered',pains)}</div></article>`; }).join(''));
+  const ps = q('.p-stack');
+  if (ps && ps.children.length) { const cards = [...ps.children], n = cards.length, box = ps.closest('.w'), count = box.querySelector('[data-ps-count]'); let at = 0, x0 = null;
+    const draw = () => { cards.forEach((c, i) => { const k = (i - at + n) % n; c.style.setProperty('--k', Math.min(k, 2)); c.classList.toggle('front', k === 0); c.classList.toggle('gone', k > 2); c.setAttribute('aria-hidden', k !== 0); c.setAttribute('aria-label', `${i+1} of ${n}`); }); count.textContent = `${at+1} / ${n}`; };
+    const anim = (c, cls) => { c.classList.remove('ps-out','ps-in'); void c.offsetWidth; c.classList.add(cls); c.addEventListener('animationend', () => c.classList.remove(cls), { once: true }); };
+    const to = (i, d) => { const old = cards[at]; at = (i + n) % n; if (cards[at] === old) return; draw(); if (d > 0) anim(old, 'ps-out'); else anim(cards[at], 'ps-in'); };
+    const go = (d) => to(at + d, d);
+    box.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => go(+b.dataset.ps));
+    ps.addEventListener('click', (e) => { const c = e.target.closest('.persona'); if (c && !c.classList.contains('front')) to(cards.indexOf(c), 1); });
+    ps.addEventListener('keydown', (e) => { if (e.target !== ps || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); });
+    ps.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    ps.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); });
+    draw(); }
+  set('[data-prio]', `<thead><tr><th>Feature</th><th>Who</th><th>Goal</th><th>Problem today</th><th>Priority</th></tr></thead><tbody>${RICH.prio.map(([f,w,g,p,pr]) => `<tr><td>${f}</td><td>${w}</td><td>${g}</td><td>${p}</td><td><span class="prio ${pr==='High'?'high':'med'}">${pr}</span></td></tr>`).join('')}</tbody>`);
+  set('[data-vids="backed"]', RICH.vids.map(([src,t,d]) => `<div><figure class="shot" style="margin:0"><video data-src="${src}" muted loop playsinline preload="none" aria-label="${t} screen recording"></video></figure><h3>${t}</h3><p>${d}</p></div>`).join(''));
+  set('[data-cards="challenges"]', RICH.challenges.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join(''));
+  set('[data-cards="features"]', RICH.features.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join(''));
+  set('[data-obs]', RICH.obs.map(([p,t,g]) => `<div><b>${p}%</b><div><span>${t}</span><div class="bar-o"><i style="width:${p}%"></i></div><small>${g}</small></div></div>`).join(''));
+  set('[data-quotes]', RICH.quotes.map(([qq,w]) => `<div><q>${qq}</q><span>${w}</span></div>`).join(''));
+  set('[data-list="goals"]', RICH.goals.map(x=>`<li>${x}</li>`).join(''));
+  set('[data-list="pains"]', RICH.pains.map(x=>`<li>${x}</li>`).join(''));
+  set('[data-empathy]', RICH.empathy.map(([h,l]) => `<div><h4>${h}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
+  set('[data-comp]', `<thead><tr><th>Feature</th>${RICH.comp.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${RICH.comp.rows.map(([f,v]) => `<tr><td>${f}</td>${v.map(x => x ? '<td><span class="yes">Yes</span></td>' : '<td><span class="no">No</span></td>').join('')}</tr>`).join('')}</tbody>`);
+  set('[data-gallery="cb"]', RICH.gallery.map(([src,c]) => `<figure class="shot"><img src="${src}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join(''));
+  const vids = root.querySelectorAll('video[data-src]');
+  if (vids.length && 'IntersectionObserver' in window) { const io = new IntersectionObserver((es) => es.forEach(e => { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(()=>{}); else v.controls = true; } else v.pause(); }), { rootMargin: '200px' }); vids.forEach(v => io.observe(v)); }
+}
+const STEPS = [
+  { t:'A token.', l:'Every screen starts with decisions that live in one place: color, spacing, type, radius. Named once, used everywhere.' },
+  { t:'A component.', l:'Tokens become a button with real states and measured spacing, the same in Figma and in code.' },
+  { t:'A layout.', l:'Components sit on a grid. The release card takes its place in the product, at every screen width.' },
+  { t:'Code.', l:'I build it in React with Claude Code. Agents use the system\u2019s primitives because a skill and guardrails tell them to.' },
+  { t:'Shipped.', l:'The card goes live. AI drafts it from the merged PR, a person reviews every field, then it\u2019s published.' },
+];
+const card = `<span class="new">New</span><b>Transfer crypto from any exchange</b><p>Send USDC from an exchange or another wallet, straight to your account.</p>`;
+const STAGES = [
+  `<div class="step-view"><div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="swatch"></div><span class="mono" style="font-size:12px">color.accent</span></div>
+    <div class="spec"><b>space scale</b>${[['xs',4],['sm',8],['md',12],['lg',16],['xl',24],['2xl',32]].map(([n,p])=>`<div class="sp-row"><span>${n}</span><i style="width:${p*2}px"></i><span>${p}</span></div>`).join('')}</div>
+    <div class="spec"><b>type</b><span style="font:600 40px var(--font-display);color:var(--text)">Aa</span><span>heading · 20 / 700</span><span>body · 14 / 400</span><span>radius · 16 · 10</span></div></div>`,
+  `<div class="step-view"><div style="position:relative;padding:56px 120px"><span class="btn btn-solid" style="padding:0 20px;min-height:44px;border-radius:10px">Try it</span>
+    <div aria-hidden="true" style="position:absolute;left:114px;top:50px;width:84px;height:56px;border:1.5px solid var(--accent)"></div>
+    <span class="ann" style="left:46px;top:68px">pad 20</span><span class="ann" style="left:212px;top:68px">h 44</span><span class="ann ann-blue" style="left:112px;top:20px">Button / primary</span><span class="ann" style="left:116px;top:118px;color:var(--text-3)">radius 10 · 600 / 15</span></div></div>`,
+  `<div class="step-view mini-browser"><div class="top"><i></i><i></i><i></i><span>768 × 400 · 12 col</span></div><div class="cols12">
+    <div style="position:absolute;left:0;top:22px;width:120px;height:10px;border-radius:3px;background:var(--text)"></div>
+    <div class="wn-card" style="position:absolute;left:0;top:60px;width:46%;border:1.5px solid var(--accent)">${card}</div>
+    <div style="position:absolute;right:0;top:60px;width:46%;height:200px;border-radius:12px;background:var(--surface-2)"></div></div></div>`,
+  `<div class="step-view"><div class="code"><div><span class="k">&lt;WhatsNewCard</span></div><div style="padding-left:18px"><span class="a">badge</span>=<span class="v">"New"</span></div><div style="padding-left:18px"><span class="a">title</span>=<span class="v">{t('transfer.title')}</span></div><div style="padding-left:18px"><span class="a">media</span>=<span class="v">"video"</span></div><div style="padding-left:18px"><span class="a">action</span>=<span class="v">&lt;Button variant="primary" /&gt;</span></div><div><span class="k">/&gt;</span></div><div class="c">// built from the system's primitives, no raw UI</div></div>
+    <div class="checks">${['Story in Storybook','ui-catalog guardrail passes','number formatting rule passes','reviewed and merged'].map(c=>`<div><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="var(--accent)"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>${c}</div>`).join('')}</div></div>`,
+  `<div class="step-view mini-browser" style="background:#0E0E10;border-color:#26262B"><div class="top" style="border-color:#232327"><i></i><i></i><i></i><span style="margin:0 auto;color:#8C8B85;display:flex;align-items:center;gap:6px"><b style="width:6px;height:6px;border-radius:9px;background:#3DDC84;animation:pulse 1.8s infinite"></b>live in production</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;padding:28px"><div class="wn-card" style="flex:1 1 240px;background:#18181B;border-color:#2A2A2E;color:#F2F2EF">${card}<span class="try" style="background:#F2F2EF;color:#111">Try it</span></div>
+    <div class="spec" style="flex:1 1 200px;color:#A9A7A0"><b style="color:#F2F2EF">release card</b><span>AI drafted it from the merged PR</span><span>media: video, recorded from Storybook</span><span>every field editable</span><span style="color:#3DDC84">approved by a person, then published</span></div></div></div>`,
+];
+
+// ---------- the review structure: groups, pages, sections ----------
+const GROUPS = [
+  ['Start', '', ['overview']],
+  ['Site pages', '', ['home','work','about','contact']],
+  ['Case studies', '', ['cs-vibe','cs-backed','cs-carbazaar','cs-azki','cs-gold']],
+  ['Handoff', '', ['system']],
+];
+const PAGES = {
+  overview:{t:'Overview', d:''},
+  home:{t:'Home', url:'/', d:'The landing page: 3D layered object, the lens headline, a five-step build, stance, selected work, tools, about and contact.'},
+  work:{t:'Work', url:'/work', d:'All case studies with a filter, plus a short list of earlier projects.'},
+  about:{t:'About', url:'/about', d:'Bio, experience (from the live site) and how I work.'},
+  contact:{t:'Contact', url:'/contact', d:'Every way to reach me, with the CV download.'},
+  'cs-vibe':{t:'AI-native design system', url:'/work/design-system', d:'The full case study, from the Doc. Picture and video slots are where your screenshots and recordings go. The product stays unnamed.'},
+  'cs-backed':{t:'Backed', url:'/work/backed', d:'Everything from the live site: research with five segments, feature priorities, the governance analysis, flows, design system and the four screen recordings.'},
+  'cs-carbazaar':{t:'CarBazaar', url:'/work/carbazaar', d:'Everything from the live site: research, personas, empathy map, competitive analysis, IA, wireframes, screens and the prototype video. Metrics the live site marks as to-be-confirmed stay in [brackets].'},
+  'cs-azki':{t:'Azki', url:'/work/azki', d:'Draft built from the CV: role, timeline and the three results are in; the problem, decisions and measurement are marked in [brackets].'},
+  'cs-gold':{t:'Gold trading platform', url:'/work/gold-trading', d:'Draft built from the CV: research, process and scope are in; problem framing and outcome are marked in [brackets].'},
+  system:{t:'Tokens and components', url:'/system', d:'The parts every page uses, in both themes: the handoff for Claude Code in the ClaudeCV repo.'},
+};
+const ORDER = GROUPS.flatMap(g => g[2]);
+const groupOf = id => GROUPS.find(g => g[2].includes(id));
+const tpl = id => document.getElementById(id).innerHTML;
+
+// ---------- build each page once ----------
+const caseHtml = (c, kind) => kind === 'home'
+  ? `<a class="case" href="#${c.id}" data-f="${c.f.join(' ')}"><div class="txt"><span class="meta">${c.meta}</span><span class="t">${c.t}</span><p class="d">${c.d}</p><div class="metrics">${c.m.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div><div class="tags">${c.tags.map(t=>`<span>${t}</span>`).join('')}</div><span class="go">Case study <i>↗</i></span></div>${c.img ? `<div class="pic"><img src="${c.img}" alt="" loading="lazy"></div>` : `<div class="pic slot" style="background:var(${c.bg})">${c.slot}</div>`}</a>`
+  : `<a class="case v" href="#${c.id}" data-f="${c.f.join(' ')}">${c.img ? `<div class="pic"><img src="${c.img}" alt="" loading="lazy"></div>` : `<div class="pic slot" style="background:var(${c.bg})">${c.slot}</div>`}<div class="txt"><span class="meta">${c.meta}</span><span class="t">${c.t}</span><div class="metrics">${c.m.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div><span class="go">Case study <i>↗</i></span></div></a>`;
+
+function pageHtml(id){
+  let h = tpl(DRAFTS[id] ? 'p-cs-draft' : 'p-' + id);
+  return h.replace('<slot-nav></slot-nav>', tpl('t-nav')).replace('<slot-foot></slot-foot>', tpl('t-foot'));
+}
+function fillDraft(root, id){
+  const d = DRAFTS[id], c = CASES.find(x => x.id === id); const k = n => root.querySelector(`[data-k="${n}"]`);
+  k('meta').textContent = d.meta; k('title').textContent = d.title; k('lead').textContent = d.lead;
+  k('facts').innerHTML = d.facts.map(([a,b]) => `<div><span>${a}</span>${b}</div>`).join('');
+  k('results').innerHTML = d.results.map(([a,b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  k('slot').textContent = 'Hero: ' + c.slot; k('slot').style.background = `var(${c.bg})`;
+  k('problem').innerHTML = d.problem; k('did').innerHTML = d.did; k('outcome').innerHTML = d.outcome;
+  k('next').href = '#' + d.next[0]; k('next').innerHTML = `<span class="mono muted" style="font-size:12px">Next case study</span><b>${d.next[1]} →</b>`;
+}
+
+// ---------- shared site state: x-ray, hidden finds, build step ----------
+const found = new Set();
+function wireSite(site, id){
+  site.querySelectorAll('.s-links a[data-l]').forEach(a => { if (a.dataset.l === id || (id.startsWith('cs-') && a.dataset.l === 'work')) a.setAttribute('aria-current','page'); });
+  const counter = document.createElement('span'); counter.className = 'found'; counter.dataset.counter = ''; counter.innerHTML = '<i></i><span></span>';
+  site.querySelector('.s-links').prepend(counter);
+  site.querySelectorAll('[data-xray]').forEach(b => b.onclick = () => { const on = !site.classList.contains('xray'); site.classList.toggle('xray', on); site.querySelectorAll('[data-xray]').forEach(x => x.setAttribute('aria-pressed', on)); });
+  site.querySelectorAll('[data-find]').forEach(b => b.onclick = (e) => { e.preventDefault(); found.add(b.dataset.find); syncFinds(); toast(site, 'Found: ' + b.dataset.msg); });
+  site.querySelectorAll('[data-cases]').forEach(box => { box.innerHTML = (box.dataset.cases === 'home' ? CASES.slice(0,3) : CASES).map(c => caseHtml(c, box.dataset.cases)).join(''); });
+  if (id === 'home') { const extra = site.querySelector('[data-cases="home"] .case:nth-child(2)'); if (extra) extra.insertAdjacentHTML('beforeend', '<button type="button" class="find" data-find="d" data-msg="Cards lift 4px on hover." aria-label="Hidden detail in the work" style="right:12px;bottom:12px"><span></span></button>'); site.querySelector('[data-find="d"]').onclick = (e) => { e.preventDefault(); e.stopPropagation(); found.add('d'); syncFinds(); toast(site,'Found: Cards lift 4px on hover.'); }; }
+  const f = site.querySelector('[data-filter]');
+  if (f) f.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; f.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); site.querySelectorAll('[data-cases] .case').forEach(c => { c.hidden = b.dataset.f !== 'all' && !c.dataset.f.includes(b.dataset.f); }); };
+  if (DRAFTS[id]) fillDraft(site, id); else fillRich(site);
+  if (id === 'system') {
+    const names = ['--bg','--surface','--surface-2','--line','--text','--text-2','--text-3','--accent','--accent-soft','--ok','--warm','--invert'];
+    site.querySelector('[data-swatches]').innerHTML = names.map(n => `<div class="sw"><div style="background:var(${n})"></div><p>${n.slice(2)}</p></div>`).join('');
+  }
+  const bench = site.querySelector('[data-bench]');
+  if (bench) {
+    const stepsBox = bench.querySelector('[data-steps]');
+    stepsBox.innerHTML = STEPS.map((s,i) => `<button type="button" class="n" data-i="${i}" aria-label="Step ${i+1}: ${s.t}">0${i+1}</button>`).join('') + `<button type="button" class="btn btn-solid btn-sm" data-next style="border:0">Next step <span class="ar">→</span></button>`;
+    const show = (i) => { bench.dataset.i = i; bench.querySelector('[data-stage]').innerHTML = STAGES[i] + '<button type="button" class="find" data-find="b" data-msg="This whole build runs on five states." aria-label="Hidden detail in the build" style="right:16px;bottom:12px"><span></span></button>';
+      const fb = bench.querySelector('[data-find="b"]'); fb.classList.toggle('got', found.has('b')); fb.onclick = () => { found.add('b'); syncFinds(); toast(site, 'Found: This whole build runs on five states.'); };
+      bench.querySelector('[data-num]').textContent = '0' + (i+1); bench.querySelector('[data-title]').textContent = STEPS[i].t; bench.querySelector('[data-line]').textContent = STEPS[i].l;
+      site.querySelector('[data-progress]').firstChild.textContent = String(i*25).padStart(3,'0');
+      stepsBox.querySelectorAll('.n').forEach((b,k) => { b.classList.toggle('done', k < i); if (k === i) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
+      bench.querySelector('[data-next]').firstChild.textContent = i === 4 ? 'Start again ' : 'Next step '; };
+    stepsBox.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.next !== undefined ? (+bench.dataset.i + 1) % 5 : +b.dataset.i); };
+    show(0);
+  }
+  const obj = site.querySelector('[data-obj]');
+  if (obj && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const o3 = obj.querySelector('.obj-3d');
+    obj.addEventListener('pointermove', (e) => { const r = obj.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; o3.style.setProperty('--rx', (56 - y * 24) + 'deg'); o3.style.setProperty('--rz', (-40 + x * 40) + 'deg'); });
+    obj.addEventListener('pointerleave', () => { o3.style.removeProperty('--rx'); o3.style.removeProperty('--rz'); });
+    obj.addEventListener('click', (e) => { if (!e.target.closest('.find')) obj.classList.toggle('spread'); });
+  }
+}
+function syncFinds(){
+  document.querySelectorAll('.site [data-counter]').forEach(c => { c.querySelector('span').textContent = `${found.size}/5 found`; c.classList.toggle('all', found.size === 5); });
+  document.querySelectorAll('.site [data-find]').forEach(b => b.classList.toggle('got', found.has(b.dataset.find)));
+}
+function toast(site, msg){ site.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; site.appendChild(t); setTimeout(() => t.remove(), 3200); }
+
+// ---------- review chrome ----------
+const view = document.getElementById('view'), toc = document.getElementById('toc'), q = document.getElementById('q');
+let vp = 'desktop', shown = null;
+const SECTIONS = {};
+const overviewHtml = () => `<div class="pane-head"><p class="eyebrow">Portfolio · design review</p><h1>The portfolio site, every page as a working prototype</h1>
+  <p class="desc">Dark mode first, with a light theme. Each page is the real layout at desktop or phone width, with real copy and slots where your screenshots go. Pick a page to review it; every section has a name you can use when you ask for a change.</p>
+  <p class="note"><b>Asking for changes.</b> Name the page and section, like <span class="mono">Home › build</span> or <span class="mono">AI-native design system › decisions</span>, or turn on comment mode and click the exact part. Comments are pinned to that section and listed in the comments panel.</p></div>
+  <div class="ov-grid">${ORDER.slice(1).map(id => `<a class="ov-card" href="#${id}"><small>${groupOf(id)[0]} · ${PAGES[id].url}</small><b>${PAGES[id].t}</b><p>${PAGES[id].d}</p></a>`).join('')}</div>`;
+const paneHtml = (id) => { const k = ORDER.indexOf(id), prev = ORDER[k-1], next = ORDER[k+1];
+  return `<div class="pane-head"><p class="eyebrow">${groupOf(id)[0]} · ${PAGES[id].url}</p><h1>${PAGES[id].t}</h1><p class="desc">${PAGES[id].d}</p>
+    <div class="chips" data-chips></div></div>
+    <div class="stage-wrap"><div class="frame ${vp}" data-frame><div class="frame-bar"><i></i><i></i><i></i><span>portfolio${PAGES[id].url}</span></div><div class="site" data-site="${id}">${pageHtml(id)}</div></div>
+    <nav class="pager" aria-label="Pages">${prev ? `<a href="#${prev}"><small>‹ Previous</small><b>${PAGES[prev].t}</b></a>` : '<span></span>'}${next ? `<a href="#${next}" style="text-align:right"><small>Next ›</small><b>${PAGES[next].t}</b></a>` : ''}</nav></div>`; };
+view.innerHTML = ORDER.map(id => `<div class="pane" data-pane="${id}" hidden>${id === 'overview' ? overviewHtml() : paneHtml(id)}</div>`).join('');
+view.querySelectorAll('[data-site]').forEach(site => {
+  const id = site.dataset.site; wireSite(site, id);
+  SECTIONS[id] = [...site.querySelectorAll('[data-sec]')].map(s => { s.id = `${id}--${s.dataset.sec}`; return s.dataset.sec; });
+  const chips = site.closest('.pane').querySelector('[data-chips]');
+  chips.innerHTML = SECTIONS[id].map(s => `<a class="chip" href="#${id}--${s}">${s.replace(/-/g,' ')}</a>`).join('') + `<button type="button" class="cmt-btn" data-cmt hidden>Comment on this page</button>`;
+});
+syncFinds();
+
+const tocHtml = (cur) => GROUPS.map(([g,,ids]) => `<div class="toc-g"><p><span>${g}</span></p>${ids.map(id => `<a class="toc-a" href="#${id}"${id===cur?' aria-current="page"':''}><span>${PAGES[id].t}</span>${SECTIONS[id] ? `<span class="cnt">${SECTIONS[id].length}</span>` : ''}</a>`).join('')}</div>`).join('');
+const INDEX = ORDER.filter(id => SECTIONS[id]).flatMap(id => SECTIONS[id].map(s => ({ id, s, text:(PAGES[id].t + ' ' + s.replace(/-/g,' ') + ' ' + (document.getElementById(`${id}--${s}`).textContent || '')).toLowerCase() })));
+const searchHtml = (v) => { const hits = INDEX.filter(x => x.text.includes(v)).slice(0, 50);
+  return `<p style="padding:4px 8px 8px;margin:0;font-size:12px;color:var(--text-3)">${hits.length ? hits.length + ' sections' : 'No section matches. Try "build", "decisions" or "contact".'}</p>` + hits.map(x => `<a class="toc-a" href="#${x.id}--${x.s}" style="flex-direction:column;gap:0"><span style="color:var(--text)">${x.s.replace(/-/g,' ')}</span><span>${PAGES[x.id].t}</span></a>`).join(''); };
+
+function route(){
+  const [id, sec] = (location.hash.slice(1) || 'overview').split('--'); const page = PAGES[id] ? id : 'overview';
+  if (shown !== page) { shown = page; view.querySelectorAll('.pane').forEach(p => { p.hidden = p.dataset.pane !== page; });
+    document.getElementById('crumb').textContent = page === 'overview' ? 'Overview' : `${groupOf(page)[0]} › ${PAGES[page].t}`; window.scrollTo(0, 0); }
+  if (!q.value) toc.innerHTML = tocHtml(page);
+  if (sec) { const el = document.getElementById(`${page}--${sec}`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.animate([{ outline: '2px solid var(--accent)' }, { outline: '2px solid transparent' }], { duration: 1600 }); } }
+  setNav(false); placePins();
+}
+const setNav = (open) => { document.getElementById('nav').classList.toggle('is-open', open); document.getElementById('scrim').hidden = !open; };
+document.querySelector('.nav-open').onclick = () => setNav(true);
+document.querySelector('.nav-close').onclick = () => setNav(false);
+document.getElementById('scrim').onclick = () => setNav(false);
+q.oninput = () => { const v = q.value.trim().toLowerCase(); toc.innerHTML = v ? searchHtml(v) : tocHtml(shown); };
+document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); setNav(true); q.focus(); } if (e.key === 'Escape') setNav(false); });
+document.querySelectorAll('[data-vp]').forEach(b => b.onclick = () => { vp = b.dataset.vp; document.querySelectorAll('[data-vp]').forEach(x => x.setAttribute('aria-pressed', x === b)); view.querySelectorAll('[data-frame]').forEach(f => { f.classList.toggle('desktop', vp === 'desktop'); f.classList.toggle('mobile', vp === 'mobile'); }); setTimeout(placePins, 350); });
+const setTheme = (th) => { document.documentElement.dataset.theme = th; document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x.dataset.th === th)); try { localStorage.setItem('pf-theme', th); } catch {} };
+document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => setTheme(b.dataset.th));
+try { const saved = localStorage.getItem('pf-theme'); if (saved) setTheme(saved); } catch {}
+
+// ---------- review comments, pinned to pages and sections ----------
+let ca = null, threads = [], commenting = false; const anchorEl = new Map();
+const findAnchor = (a) => { if (anchorEl.has(a)) return anchorEl.get(a); try { const el = document.querySelector(a); if (el) anchorEl.set(a, el); return el; } catch { return null; } };
+function placePins(){ if (!ca) return; const map = {}, stack = new Map();
+  threads.forEach(t => { const el = findAnchor(t.anchor); if (!el || el.closest('.pane')?.hidden) { map[t.id] = null; return; }
+    const n = stack.get(el) || 0; stack.set(el, n + 1); const r = el.getBoundingClientRect(); const fr = el.closest('[data-frame]')?.getBoundingClientRect() || r;
+    const x = Math.min(Math.max(r.left + Math.min(r.width, 80) / 2, fr.left + 8), fr.right - 8), y = Math.min(Math.max(r.top + Math.min(r.height, 60) / 2, fr.top + 8), fr.bottom - 8);
+    map[t.id] = { x: x + scrollX + n * 14, y: y + scrollY + n * 14 }; });
+  ca.placed(map); }
+const spotText = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+function compose(el, ev){ if (!ca || !el) return; const [anchor, at] = ca.domAnchor(el, ev); anchorEl.set(anchor, el);
+  const site = el.closest('[data-site]'); const sec = el.closest('[data-sec]'); const page = site ? PAGES[site.dataset.site].t : (shown ? PAGES[shown].t : 'Prototype');
+  const spot = sec && el !== sec ? spotText(el) : ''; const label = `${page}${sec ? ' › ' + sec.dataset.sec.replace(/-/g, ' ') : ''}${spot ? ' › ' + spot : ''}`;
+  ca.compose(anchor, ev ? { x: ev.pageX, y: ev.pageY } : at, { label: label.slice(0, 120), detail: sec ? `#${sec.id}${spot ? ` › <${el.tagName.toLowerCase()}> "${spot}"` : ' (whole section)'}` : undefined }).catch(() => {}); }
+(async () => { const comments = await window.claude?.use?.('comments'); if (!comments?.customAnchors) return;
+  try { ca = await comments.customAnchors({
+    mode: (on) => { commenting = on; document.body.classList.toggle('commenting', on); if (!on) { threads = []; ca?.placed({}); } },
+    threads: (list) => { threads = list; placePins(); },
+    reveal: (id) => { const t = threads.find(x => x.id === id); const el = t && findAnchor(t.anchor); if (!el) return; const pane = el.closest('.pane')?.dataset.pane;
+      if (pane && pane !== shown) { location.hash = pane; setTimeout(() => el.scrollIntoView({ block: 'center' }), 60); } else el.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+  }); } catch { return; }
+  view.querySelectorAll('[data-cmt]').forEach(b => { b.hidden = false; b.onclick = (e) => compose(b.closest('.pane').querySelector('[data-site]'), e); });
+  placePins(); })();
+view.addEventListener('click', e => { if (!commenting || !e.target.closest('.site')) return; e.preventDefault(); e.stopPropagation(); compose(e.target, e); }, true);
+document.addEventListener('scroll', () => placePins(), { capture: true, passive: true });
+addEventListener('resize', () => placePins());
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
