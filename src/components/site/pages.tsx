@@ -79,9 +79,9 @@ export function AboutPage() {
               <p className="lead">I studied software engineering, then took a Master&apos;s in Artificial Intelligence, and found my place in product design: making complex, regulated products feel simple.</p>
               <p className="lead">Today I&apos;m a Senior Product Designer at MORS. I design a DeFi trading platform, build its UI with Claude Code, and write the skills and guardrails that keep AI coding agents on the design system.</p>
               <div className="facts" style={{ marginTop: 8 }}>
-                <div><span>Based in</span>Milan, Italy · open to relocating to Berlin</div>
-                <div><span>Languages</span>English (fluent), Persian (native), German (beginner, learning)</div>
-                <div><span>Works in</span>Figma, Claude Code, Storybook, Tokens Studio, React</div>
+                <div><span>Based in</span>Milan, Italy · open to relocating to Germany or the Netherlands</div>
+                <div><span>Languages</span>English (fluent), Persian (native), Italian (basic), German (A1, learning)</div>
+                <div><span>Works in</span>Figma, Claude Code, Figma MCP, Storybook, Tokens Studio</div>
               </div>
             </div>
           </div>
@@ -131,7 +131,7 @@ export function ContactPage() {
       <div className="w">
         <span className="tag">Contact</span>
         <h1 className="h-xl" style={{ marginTop: 16, fontSize: "clamp(48px,8cqi,120px)" }}>Let&apos;s talk.</h1>
-        <p className="lead">Open to Senior Product Designer roles in fintech, crypto and product teams that ship fast. Based in Milan, open to relocating to Berlin.</p>
+        <p className="lead">Open to Senior Product Designer roles in fintech, crypto and product teams that ship fast. Based in Milan, open to relocating to Germany or the Netherlands.</p>
         <div className="contact-grid">
           <a href={`mailto:${CONTACT.email}`}><span>Email</span><b>{CONTACT.email}</b></a>
           <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><b>Anahita Aria ↗</b></a>

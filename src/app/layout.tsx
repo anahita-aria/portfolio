@@ -60,7 +60,7 @@ const rowdies = Rowdies({
 export const metadata: Metadata = {
   title: "Anahita Aria · Senior Product Designer",
   description:
-    "Portfolio of Anahita Aria, a Product Designer with 6+ years of experience in UX/UI design, user research, and design systems.",
+    "Portfolio of Anahita Aria, a Senior Product Designer with 8+ years in fintech, crypto and design systems, shipping UI to production with AI.",
 };
 
 export default function RootLayout({

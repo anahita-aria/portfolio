@@ -6,7 +6,7 @@ export const CONTACT = {
   linkedin: "https://www.linkedin.com/in/anahita-aria/",
   behance: "https://www.behance.net/anahitaaria2",
   dribbble: "https://dribbble.com/aria_anahita",
-  cv: "/AnahitaAria_ProductDesigner_CV.pdf",
+  cv: "/AnahitaAria_SeniorProductDesigner_CV_2026.pdf",
   phone: "+39 351 345 6916",
   location: "Milan, Italy",
 };
@@ -96,13 +96,14 @@ export const MORE_WORK: [string, string, string][] = [
   ["Azki", "B2B2C insurance: 20% → 60% sales conversion", "2022–2023"],
   ["TradeUp, Managy, KPS", "Enterprise SaaS redesign at Neperia", "2023–2024"],
   ["Jammin and Bamano", "Music and parenting social apps", "2021–2022"],
+  ["Nutrition app", "Redesign for 20,000+ active users: +60% engagement", "2018–2021"],
 ];
 
 export const STATS: [string, string][] = [
-  ["6+ yrs", "fintech, crypto, enterprise"],
-  ["10+", "products across 7+ industries"],
+  ["8+ yrs", "fintech, DeFi, insurance, enterprise"],
+  ["40+", "components shipped to production myself"],
   ["1–2 days", "handoff, down from ~2 weeks"],
-  ["20→60%", "conversion, insurance panels"],
+  ["20→60%", "sales conversion, Azki insurance"],
 ];
 
 export const STEPS = [
@@ -127,8 +128,10 @@ export const TOOLS: { f: string; t: string; p: string; s: string }[] = [
 ];
 
 export const EXPERIENCE: { when: string; who: string; what: string }[] = [
-  { when: "2024 – now", who: "MORS", what: "Senior Product Designer. Institutional DeFi and HFT infrastructure: design system, UI in production, AI agent skills." },
-  { when: "2023 – 2024", who: "Neperia Group", what: "Product Designer. Sole designer on 3 enterprise products in 6 months; built the TradeUp design system on Radix." },
-  { when: "2022 – 2024", who: "Max Holding", what: "Senior Product Designer, then UI/UX Team Lead of 4. Azki insurance: conversion 20% → 60%, errors 40% → 10%." },
-  { when: "2021 – 2022", who: "Arsh", what: "Mid-Level Product Designer. Music, parenting and civic-tech products." },
+  { when: "2024 – now", who: "MORS", what: "Senior Product Designer. Two DeFi trading products for institutional traders and advanced retail users: design system 0→1, 40+ components shipped to production with Claude Code, AI agent skills and guardrails, and AI-drafted release cards." },
+  { when: "2026", who: "Gold trading platform (confidential)", what: "Product Designer, freelance. Trading, wallet, AI-assisted KYC, junior accounts and a multi-seller marketplace across an iOS/Android app, web app and marketing site." },
+  { when: "2023 – 2024", who: "Neperia Group", what: "Product Designer, freelance. Sole designer on three enterprise SaaS products in 6 months; built TradeUp's design system on Radix." },
+  { when: "2022 – 2024", who: "Max Holding", what: "Senior Product Designer, then UI/UX Team Lead of 4. Azki insurance: sales conversion 20% → 60%, user errors 40% → 10%." },
+  { when: "2021 – 2022", who: "Arsh", what: "UX/UI Designer. Sole designer for Jammin, Bamano and a civic services app, with a design system built from scratch." },
+  { when: "2018 – 2021", who: "Earlier", what: "A digital banking product, a nutrition app redesign (+60% engagement), education portals and a design internship." },
 ];

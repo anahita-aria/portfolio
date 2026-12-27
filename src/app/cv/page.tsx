@@ -39,7 +39,7 @@ export default function CVPage() {
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
                 </span>
                 <span className="text-[12px] font-semibold tracking-wide text-[var(--accent)]">
-                  Open to Berlin · Senior / Lead roles
+                  Open to Germany & the Netherlands · Senior / Lead roles
                 </span>
               </div>
             </div>
@@ -82,8 +82,8 @@ export default function CVPage() {
         {/* ── 2. IMPACT METRICS ───────────────────────────────── */}
         <section className="mt-[96px] grid grid-cols-5 gap-[2px] overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--line)]">
           {[
-            { v: "6+", l: "Years designing", s: "Products that shipped" },
-            { v: "10+", l: "Products launched", s: "Across 7+ industries" },
+            { v: "8+", l: "Years designing", s: "Fintech, DeFi, insurance, enterprise" },
+            { v: "40+", l: "Components shipped", s: "Figma to production with AI" },
             { v: "80%", l: "Faster handoff", s: "Figma MCP + Claude" },
             { v: "3×", l: "Insurance conversion", s: "20% → 60% at Azki" },
             { v: "40+", l: "Components shipped", s: "Figma-to-code via AI" },
@@ -246,7 +246,7 @@ export default function CVPage() {
             <div className="col-span-7">
               <SectionLabel number="06" label="What's next" />
               <h2 className="mt-4 text-[44px] leading-[1.1] font-bold text-white tracking-tight">
-                Looking for a <span className="text-[var(--accent)]">Senior or Lead</span> role in Berlin.
+                Looking for a <span className="text-[var(--accent)]">Senior or Lead</span> role in Germany or the Netherlands.
               </h2>
               <p className="mt-6 max-w-[520px] text-[16px] leading-[26px] text-[var(--text-2)]">
                 Fintech, crypto, or AI-first products. Teams that care about craft <em className="text-[var(--accent)] not-italic font-semibold">and</em> shipping. Ideally something complex that needs to feel simple — and a room where my engineering background is an asset, not a curiosity.

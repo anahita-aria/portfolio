@@ -381,7 +381,7 @@ function AboutTeaser() {
           </div>
           <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 20 }}>
             <span className="tag">About</span>
-            <h2 className="h-md" style={{ fontSize: "clamp(28px,3.4cqi,48px)" }}>6+ years designing fintech, crypto and enterprise products.</h2>
+            <h2 className="h-md" style={{ fontSize: "clamp(28px,3.4cqi,48px)" }}>8+ years designing fintech, DeFi, insurance and enterprise products.</h2>
             <p className="lead" style={{ fontSize: 18 }}>
               I&apos;m a Senior Product Designer at MORS, where I design and ship the UI of a DeFi trading platform. I started in user flows and Figma prototypes; now I also build the frontend with Claude Code, so the design system in Figma and the one in code are the same thing.
             </p>
