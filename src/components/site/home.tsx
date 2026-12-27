@@ -306,8 +306,8 @@ export function CaseCard({ c, vertical = false, children }: { c: SiteCase; verti
     </div>
   );
   const pic = (
-    <div className="pic" style={{ background: c.imageBg, position: "relative", overflow: "hidden" }}>
-      <img src={c.image} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
+    <div className="pic" style={{ position: "relative", overflow: "hidden" }}>
+      <img src={c.image} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", padding: 24 }} />
     </div>
   );
   return (
@@ -396,8 +396,7 @@ function AboutTeaser() {
 export function HomePage() {
   return (
     <>
-      <div className="paper with-ruler" style={{ position: "relative" }}>
-        <div className="ruler" aria-hidden="true" />
+      <div className="paper" style={{ position: "relative" }}>
         <Hero />
       </div>
       <Stats />

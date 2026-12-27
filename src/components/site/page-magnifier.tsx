@@ -38,6 +38,10 @@ export function PageMagnifier() {
   // the page it was picked up on: moving to another page puts it back
   const [carriedOn, setCarriedOn] = useState<string | null>(null);
   const carrying = carriedOn === pathname;
+  // show "Pick me up" until the visitor has used it once
+  const [hint, setHint] = useState(() => {
+    try { return typeof window === "undefined" || localStorage.getItem("pf-mag-used") !== "1"; } catch { return true; }
+  });
   const lensRef = useRef<HTMLDivElement>(null);
   const cloneHost = useRef<HTMLDivElement>(null);
   const pointer = useRef({ x: 0, y: 0 });
@@ -127,16 +131,18 @@ export function PageMagnifier() {
       {!carrying && (
         <button
           type="button"
-          className="pf-mag-dock group"
+          className={`pf-mag-dock${hint ? " hint" : ""}`}
           onClick={(e) => {
             pointer.current = { x: e.clientX, y: e.clientY };
             setCarriedOn(pathname);
+            setHint(false);
+            try { localStorage.setItem("pf-mag-used", "1"); } catch {}
           }}
           aria-label="Pick up the magnifying glass to look closer at the page"
         >
-          <span className="relative block" style={{ width: 52, height: 52 }}>
-            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle at 30% 25%, rgba(255,255,255,.25), rgba(255,255,255,.04) 60%)" }} />
-            <Glass r={26} tick={false} />
+          <span className="pf-mag-bob relative block" style={{ width: 72, height: 72 }}>
+            <span className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), rgba(255,255,255,.05) 60%)" }} />
+            <Glass r={36} />
           </span>
           <span className="pf-mag-tip">Pick me up</span>
         </button>

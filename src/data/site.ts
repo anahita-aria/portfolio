@@ -22,7 +22,6 @@ export interface SiteCase {
   metrics: [string, string][];
   tags: string[];
   image: string;
-  imageBg: string;
   /* Case-study page header */
   lead: string;
   facts: [string, string][];
@@ -45,7 +44,6 @@ export const CASES: SiteCase[] = [
     ],
     tags: ["DeFi", "Governance", "Design system"],
     image: "/media/backed-cover.webp",
-    imageBg: "var(--slot-b)",
     lead:
       "Backed's protocol was powerful, but its interface confused people. Hidden rebasing mechanics, fragmented vault flows and no governance onboarding pushed users away.",
     facts: [
@@ -76,7 +74,6 @@ export const CASES: SiteCase[] = [
     ],
     tags: ["B2B", "Research", "Marketplace"],
     image: "/media/cb-cover.webp",
-    imageBg: "var(--slot-d)",
     lead:
       "Dealers sourced inventory across a patchwork of auction platforms, tracked requests by hand and couldn't see where a request stood. I designed the platform that brings it into one place.",
     facts: [
