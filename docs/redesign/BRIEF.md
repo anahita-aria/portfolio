@@ -29,7 +29,7 @@ Facts (dates, titles, numbers) come from the CV in `docs/redesign/AnahitaAria_Se
 | `/contact` | Contact | All contact routes; CV download |
 | `/case-study/ai-design-system` | AI-native design system | New. Never name the product (no "Vibe"); show no code, only screenshots |
 | `/case-study/backed` | Backed | Keep all existing content and media; restyle to the new system |
-| `/case-study/carbazaar` | CarBazaar | Replace the current content with the prototype's version (outcome-first, summary, research, four decisions with screens, outcome). Remove every `[METRIC TBD]`, the empathy map and the invented persona quotes. Reuse the existing images and prototype video |
+| `/case-study/carbazaar` | CarBazaar | Replace the current content with the prototype's version (outcome-first, summary, research, four decisions with screens, outcome). Keep every fact from the current version (10 interviews, observations, personas, Markus, empathy map); only the structure and copy change. Remove every `[METRIC TBD]` placeholder. Reuse the existing images and prototype video |
 | `/case-study/azki`, `/case-study/gold-trading` | Drafts | Build the template, but keep them out of navigation and the sitemap until I give the content. Keep `[bracket]` placeholders out of production |
 
 Remove `roomie-match` and `/lab` if nothing links to them, after telling me.
