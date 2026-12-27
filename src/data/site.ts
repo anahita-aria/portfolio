@@ -64,15 +64,15 @@ export const CASES: SiteCase[] = [
     slug: "carbazaar",
     filters: ["enterprise", "research"],
     meta: "B2B luxury car auctions · 2023",
-    title: "CarBazaar: one place to source, bid and track luxury cars",
+    title: "CarBazaar: five auction sites replaced by one platform for luxury car dealers",
     description:
-      "Dealers juggled 3 to 5 auction sites. This consolidates them into one dashboard for sourcing, bidding and requests.",
+      "As the only designer, I took it from 10 interviews to a shipped product where dealers find, bid on and request cars in one place.",
     metrics: [
-      ["10", "interviews"],
-      ["3–5 → 1", "auction tools"],
-      ["6 weeks", "to prototype"],
+      ["Shipped", "used by dealers"],
+      ["3–5 → 1", "auction sites replaced"],
+      ["Solo", "designer, 6 weeks"],
     ],
-    tags: ["B2B", "Research", "Marketplace"],
+    tags: ["B2B", "Marketplace", "Research"],
     image: "/media/cb-cover.webp",
     lead:
       "Dealers sourced inventory across a patchwork of auction platforms, tracked requests by hand and couldn't see where a request stood. I designed the platform that brings it into one place.",
@@ -100,10 +100,10 @@ export const MORE_WORK: [string, string, string][] = [
 ];
 
 export const STATS: [string, string][] = [
-  ["8+ yrs", "fintech, DeFi, insurance, enterprise"],
-  ["40+", "components shipped to production myself"],
-  ["1–2 days", "handoff, down from ~2 weeks"],
-  ["20→60%", "sales conversion, Azki insurance"],
+  ["8+ yrs", "fintech, crypto, enterprise"],
+  ["131", "frontend PRs merged"],
+  ["≈80%", "faster handoff: ~2 weeks → 1–2 days"],
+  ["40+", "components shipped, Figma to code"],
 ];
 
 export const STEPS = [
@@ -124,11 +124,11 @@ export const PRINCIPLES: [string, string][] = [
 export const TOOLS: { f: string; t: string; p: string; s: string }[] = [
   { f: "skills/ui-implementation", t: "A skill that builds UI the system's way", p: "Coding agents kept writing raw markup. This skill makes them reach for existing primitives and patterns first.", s: "Claude skill · in daily use" },
   { f: "guardrails/ui-catalog", t: "Guardrails before review", p: "Checks for the UI catalog, primitives and number formatting catch off-system code before a person has to.", s: "ui-catalog · ui-primitives · number-format" },
-  { f: "whats-new/media", t: "Release cards drafted from PRs", p: "AI reads each shipped PR and proposes the card, copy and media. Every field stays editable until someone approves it.", s: "media layer and AI review · co-built" },
+  { f: "whats-new/media", t: "Feature cards drafted from PRs", p: "An agent drafts a feature card from each shipped PR, with animated, recorded media. A designer approves every card before release.", s: "media layer and AI review · co-built" },
 ];
 
 export const EXPERIENCE: { when: string; who: string; what: string }[] = [
-  { when: "2024 – now", who: "MORS", what: "Senior Product Designer. Two DeFi trading products for institutional traders and advanced retail users: design system 0→1, 40+ components shipped to production with Claude Code, AI agent skills and guardrails, and AI-drafted release cards." },
+  { when: "2024 – now", who: "MORS", what: "Senior Product Designer. Two DeFi trading products for institutional traders and advanced retail users: design system 0→1, 40+ components shipped to production with Claude Code, AI agent skills and guardrails, and an AI-assisted release pipeline." },
   { when: "2026", who: "Gold trading platform (confidential)", what: "Product Designer, freelance. Trading, wallet, AI-assisted KYC, junior accounts and a multi-seller marketplace across an iOS/Android app, web app and marketing site." },
   { when: "2023 – 2024", who: "Neperia Group", what: "Product Designer, freelance. Sole designer on three enterprise SaaS products in 6 months; built TradeUp's design system on Radix." },
   { when: "2022 – 2024", who: "Max Holding", what: "Senior Product Designer, then UI/UX Team Lead of 4. Azki insurance: sales conversion 20% → 60%, user errors 40% → 10%." },

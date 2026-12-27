@@ -80,7 +80,7 @@ export function AboutPage() {
               <p className="lead">Today I&apos;m a Senior Product Designer at MORS. I design a DeFi trading platform, build its UI with Claude Code, and write the skills and guardrails that keep AI coding agents on the design system.</p>
               <div className="facts" style={{ marginTop: 8 }}>
                 <div><span>Based in</span>Milan, Italy · open to relocating to Germany or the Netherlands</div>
-                <div><span>Languages</span>English (fluent), Persian (native), Italian (basic), German (A1, learning)</div>
+                <div><span>Languages</span>English (fluent), Persian (native), Italian (A1), German (A1, learning)</div>
                 <div><span>Works in</span>Figma, Claude Code, Figma MCP, Storybook, Tokens Studio</div>
               </div>
             </div>

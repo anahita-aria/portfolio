@@ -94,7 +94,7 @@ function Hero() {
           <LayeredObject />
           <div className="hero-copy">
             <p className="lead">
-              Senior Product Designer in Milan. I design fintech and crypto products, then take them to production with AI. One person, both sides: the design and the code it becomes.
+              Senior Product Designer in Milan. Fintech and crypto, design systems, and shipping designs to production with AI. One person, both sides: the design and the code it becomes.
             </p>
             <div className="row">
               <Link className="btn btn-solid" href="/work">See the work <span className="ar">↗</span></Link>
@@ -381,9 +381,9 @@ function AboutTeaser() {
           </div>
           <div style={{ flex: "1 1 420px", display: "flex", flexDirection: "column", gap: 20 }}>
             <span className="tag">About</span>
-            <h2 className="h-md" style={{ fontSize: "clamp(28px,3.4cqi,48px)" }}>8+ years designing fintech, DeFi, insurance and enterprise products.</h2>
+            <h2 className="h-md" style={{ fontSize: "clamp(28px,3.4cqi,48px)" }}>8+ years designing fintech, crypto and enterprise products.</h2>
             <p className="lead" style={{ fontSize: 18 }}>
-              I&apos;m a Senior Product Designer at MORS, where I design and ship the UI of a DeFi trading platform. I started in user flows and Figma prototypes; now I also build the frontend with Claude Code, so the design system in Figma and the one in code are the same thing.
+              Senior Product Designer at MORS, with a Master&apos;s in AI and a Bachelor&apos;s in Software Engineering. I build design systems from scratch, ship my own UI with Claude Code, and have led a team of 4 designers.
             </p>
             <Link className="link-ar" href="/about">More about me ↗</Link>
           </div>

@@ -35,7 +35,7 @@ Track record of building design systems from scratch, writing the AI workflows t
 
 - Built design systems from scratch (0→1) with a token-driven foundation (Tokens Studio) on top of Shadcn, HeroUI, and Radix, ensuring 1:1 Figma-to-code mapping.
 - Shipped 40+ design system components from Figma directly to code using Claude and the Figma MCP server — reducing implementation time from ~2 weeks to 1–2 days (≈80% faster handoff).
-- Wrote a UI-implementation skill and guardrails that keep AI coding agents (Claude Code, Codex) on the design system, and replaced manual release notes with AI-drafted What's New cards that a person approves.
+- Wrote a UI-implementation skill and guardrails that keep AI coding agents (Claude Code, Codex) on the design system, and built an AI-assisted release pipeline: an agent drafts feature cards from shipped PRs with animated, recorded media, and a designer approves each card before release.
 - Led design for **Azki**, a B2B2C insurance platform: lifted sales conversion 20% → 60% (≈3×), reached 70% back-office adoption, and cut user error rate 40% → 10%.
 
 ## Education & Publications
@@ -46,7 +46,7 @@ Track record of building design systems from scratch, writing the AI workflows t
 
 ## Languages
 
-English (fluent) · Persian (native) · Italian (basic) · German (A1, actively learning)
+English (fluent) · Persian (native) · Italian (A1) · German (A1, actively learning)
 
 📄 [Download full CV (PDF)](public/AnahitaAria_SeniorProductDesigner_CV_2026.pdf)
 

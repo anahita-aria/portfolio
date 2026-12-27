@@ -48,7 +48,7 @@ export const personalInfo = {
   languages: [
     { name: "Persian / Farsi", level: "Native" },
     { name: "English", level: "Fluent (professional working proficiency)" },
-    { name: "Italian", level: "Basic (everyday conversation)" },
+    { name: "Italian", level: "A1" },
     { name: "German", level: "A1, actively learning" },
   ],
   skills: {
@@ -133,7 +133,7 @@ export const experiences: Experience[] = [
     companyUrl: "https://www.linkedin.com/company/mors-llc/",
     duration: "January 2024 – Present",
     description:
-      "Specialized technology firm at the intersection of high-frequency trading and blockchain infrastructure, building institutional entry into DeFi. I lead end-to-end product design for two DeFi trading products used by institutional traders and advanced retail users, in a 3-person design team. I built the design system from scratch (Tokens Studio foundations, components mapped 1:1 to shadcn, Radix, HeroUI and Chart.js) and ship 40+ components to production myself with Claude Code and the Figma MCP: handoff went from ~2 weeks to 1–2 days. I wrote a UI-implementation skill and guardrails that keep AI coding agents on the design system, replaced manual release notes with AI-drafted What's New cards that a person approves, designed 10+ core flows for complex DeFi mechanics, and mentor a designer on the team.",
+      "Specialized technology firm at the intersection of high-frequency trading and blockchain infrastructure, building institutional entry into DeFi. I lead end-to-end product design for two DeFi trading products used by institutional traders and advanced retail users, in a 3-person design team. I built the design system from scratch (Tokens Studio foundations, components mapped 1:1 to shadcn, Radix, HeroUI and Chart.js) and ship 40+ components to production myself with Claude Code and the Figma MCP: handoff went from ~2 weeks to 1–2 days. I wrote a UI-implementation skill and guardrails that keep AI coding agents on the design system, built an AI-assisted release pipeline in which an agent drafts feature cards from shipped PRs with animated, recorded media and a designer approves each one, so plain-text release notes became visual, interactive feature cards, designed 10+ core flows for complex DeFi mechanics, and mentor a designer on the team.",
     skills: ["Design Systems", "Tokens Studio", "Claude Code", "Figma MCP", "AI Agent Skills", "DeFi UX", "Institutional UX", "Design-to-Code"],
     products: ["Backed"],
   },
