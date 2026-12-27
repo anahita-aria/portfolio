@@ -4,6 +4,7 @@ import { use } from "react";
 import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import { RichCaseStudy } from "@/components/site/rich-case-study";
+import { CarbazaarPage } from "@/components/site/carbazaar-page";
 
 const RoomieMatchCaseStudy = dynamic(
   () => import("@/components/case-studies/roomie-match").then((m) => m.RoomieMatchCaseStudy),
@@ -16,6 +17,9 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
   // Unlisted draft, kept reachable by its link
   if (slug === "roomie-match") return <RoomieMatchCaseStudy />;
 
-  if (slug !== "backed" && slug !== "carbazaar") notFound();
+  // CarBazaar keeps its original page, with its own brand colour, illustrations and motion
+  if (slug === "carbazaar") return <CarbazaarPage />;
+
+  if (slug !== "backed") notFound();
   return <RichCaseStudy key={slug} slug={slug} />;
 }
