@@ -29,8 +29,7 @@ const CARBAZAAR_TOC = [
   { id: "personas", label: "Personas" },
   { id: "competition", label: "Competition" },
   { id: "ia", label: "IA" },
-  { id: "typography", label: "Typography" },
-  { id: "colors", label: "Colors" },
+  { id: "visual-system", label: "Visual system" },
   { id: "wireframes", label: "Wireframes" },
   { id: "hi-fi", label: "Hi-Fi" },
   { id: "gallery", label: "Gallery" },
@@ -97,167 +96,314 @@ function AnimatedCard({
   );
 }
 
-const hifiSlides = [
-  { src: "/projects/Landing.png", title: "Landing Page" },
-  { src: "/projects/AuctionsListPage.png", title: "Auctions Page" },
-  { src: "/projects/Auction Page.png", title: "Auction Page" },
-];
-
-function HiFiSlider() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const sliderRef = useRef<HTMLDivElement>(null);
-
-  const handleScroll = useCallback(() => {
-    const el = sliderRef.current;
-    if (!el) return;
-    const slideWidth = el.scrollWidth / hifiSlides.length;
-    const index = Math.round(el.scrollLeft / slideWidth);
-    setActiveIndex(index);
-  }, []);
-
-  const goTo = useCallback((index: number) => {
-    const el = sliderRef.current;
-    if (!el) return;
-    const slideWidth = el.scrollWidth / hifiSlides.length;
-    el.scrollTo({ left: slideWidth * index, behavior: "smooth" });
-    setActiveIndex(index);
-  }, []);
-
+/* ── Carousel arrows in the site's style (shared with Backed's carousels) ── */
+function CarouselNav({ at, count, onPrev, onNext, label, loop = false }: { at: number; count: number; onPrev: () => void; onNext: () => void; label: string; loop?: boolean }) {
   return (
-    <div className="lg:hidden">
-      <div
-        ref={sliderRef}
-        onScroll={handleScroll}
-        className="flex gap-4 overflow-x-auto pb-4"
-        style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch", scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        <style>{`.hifi-scroll::-webkit-scrollbar { display: none; }`}</style>
-        {hifiSlides.map((slide) => (
-          <div
-            key={slide.title}
-            className="flex-shrink-0 w-[90%]"
-            style={{ scrollSnapAlign: "center" }}
-          >
-            <img src={slide.src} alt={slide.title} className="w-full rounded-xl" />
-            <p className="text-white text-base md:text-lg font-bold mt-3 text-center tracking-[-0.48px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-              {slide.title}
-            </p>
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-center gap-3 mt-4">
-        {hifiSlides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === activeIndex ? "bg-[#F5F590] w-6" : "bg-white/30"}`}
-          />
-        ))}
-      </div>
+    <div className="fc-nav">
+      <span className="mono" aria-live="polite">{at + 1} / {count}</span>
+      <button type="button" onClick={onPrev} disabled={!loop && at === 0} aria-label={`Previous ${label}`}>←</button>
+      <button type="button" onClick={onNext} disabled={!loop && at === count - 1} aria-label={`Next ${label}`}>→</button>
     </div>
   );
 }
 
-/* ─── Coverflow gallery for CarBazaar admin screens ─── */
+/* ── High-fidelity screens: one slide per page, the screen in a laptop with its annotated parts ── */
+const HIFI_SCREENS: { src: string; title: string; parts: { name: string; note?: string }[] }[] = [
+  {
+    src: "/projects/Landing.png",
+    title: "Landing page",
+    parts: [
+      { name: "Navigation bar", note: "Reach the home page, cars list, blog and about us from anywhere." },
+      { name: "Hero section" },
+    ],
+  },
+  {
+    src: "/projects/AuctionsListPage.png",
+    title: "Auctions page",
+    parts: [{ name: "Navigation bar" }, { name: "Special offer poster" }, { name: "Search and filter" }, { name: "Auctions list" }],
+  },
+  {
+    src: "/projects/Auction Page.png",
+    title: "Auction page",
+    parts: [{ name: "Profile" }, { name: "CTAs" }, { name: "Tabs" }, { name: "Car details table" }],
+  },
+];
+
+function useSnapCarousel(count: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const go = useCallback((i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const k = Math.max(0, Math.min(count - 1, i));
+    const slide = el.children[k] as HTMLElement;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: slide.offsetLeft - (el.children[0] as HTMLElement).offsetLeft, behavior: reduce ? "auto" : "smooth" });
+  }, [count]);
+  const onScroll = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setAt(max > 0 ? Math.round((el.scrollLeft / max) * (count - 1)) : 0);
+  }, [count]);
+  const onKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget || !/^Arrow(Left|Right)$/.test(e.key)) return;
+    e.preventDefault();
+    go(at + (e.key === "ArrowRight" ? 1 : -1));
+  }, [at, go]);
+  return { ref, at, go, onScroll, onKeyDown };
+}
+
+function HiFiCarousel() {
+  const n = HIFI_SCREENS.length;
+  const { ref, at, go, onScroll, onKeyDown } = useSnapCarousel(n);
+  return (
+    <>
+      <div className="fc-head" style={{ alignItems: "flex-start" }}>
+        <div>
+          <h2>High-fidelity screens</h2>
+          <p>The three pages dealers use most, with the parts that make each one work.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a className="btn btn-solid btn-sm" href="https://www.figma.com/design/rSsTkCp2ClJlvHaMKp4L3O/CarBazaar24-Overview?node-id=652-17507&t=GcnwlBv0T1aFYiQV-1" target="_blank" rel="noopener noreferrer">
+            Explore more on Figma <span className="ar">↗</span>
+          </a>
+          <CarouselNav at={at} count={n} onPrev={() => go(at - 1)} onNext={() => go(at + 1)} label="screen" />
+        </div>
+      </div>
+      <div ref={ref} className="fc" tabIndex={0} role="group" aria-roledescription="carousel" aria-label="High-fidelity screens" onScroll={onScroll} onKeyDown={onKeyDown}>
+        {HIFI_SCREENS.map((screen, i) => (
+          <article key={screen.src} className="fc-slide" aria-label={`${i + 1} of ${n}: ${screen.title}`}>
+            <div className="fc-copy">
+              <span className="mono" style={{ color: CARBAZAAR_ACCENT }}>Screen 0{i + 1} / 0{n}</span>
+              <h3>{screen.title}</h3>
+              <ul className="flex flex-col gap-4 mt-2">
+                {screen.parts.map((part) => (
+                  <li key={part.name} className="flex items-start gap-3">
+                    <span aria-hidden="true" className="mt-[11px] w-8 shrink-0 border-t border-dashed" style={{ borderColor: CARBAZAAR_ACCENT }} />
+                    <span>
+                      <span className="block font-semibold text-[var(--text)]">{part.name}</span>
+                      {part.note && <span className="block text-sm text-[var(--text-2)] mt-1">{part.note}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="fc-stage">
+              <div className="relative w-full">
+                <img src="/projects/laptop-frame.png" alt="" className="relative w-full pointer-events-none" draggable={false} />
+                <img
+                  src={screen.src}
+                  alt={`CarBazaar ${screen.title.toLowerCase()}`}
+                  loading="lazy"
+                  className="absolute"
+                  style={{ top: "2.3%", left: "13.5%", width: "73%", height: "86.2%", objectFit: "fill", borderRadius: "8px 8px 0 0" }}
+                />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ── Gallery: the coverflow carousel, restyled for the new site ── */
 const CARBAZAAR_GALLERY = [
-  { src: "/projects/carbazaar-gallery/dashboard.png", label: "Admin Dashboard" },
-  { src: "/projects/carbazaar-gallery/announcements.png", label: "Announcements" },
-  { src: "/projects/carbazaar-gallery/orders.png", label: "Orders Management" },
-  { src: "/projects/carbazaar-gallery/new-car-modal.png", label: "Add New Car Modal" },
-  { src: "/projects/carbazaar-gallery/profile.png", label: "Car Bids" },
+  { src: "/projects/carbazaar-gallery/dashboard.png", label: "Admin dashboard" },
+  { src: "/projects/carbazaar-gallery/announcements.png", label: "Edit car modal" },
+  { src: "/projects/carbazaar-gallery/orders.png", label: "Orders management" },
+  { src: "/projects/carbazaar-gallery/new-car-modal.png", label: "Add new car modal" },
+  { src: "/projects/carbazaar-gallery/profile.png", label: "Car bids" },
 ];
 
 function CarbazaarGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = CARBAZAAR_GALLERY;
+  const startX = useRef<number | null>(null);
 
   const next = () => setActiveIndex((p) => (p + 1) % slides.length);
   const prev = () => setActiveIndex((p) => (p - 1 + slides.length) % slides.length);
 
   return (
-    <div className="relative w-full">
-      <div className="relative w-full overflow-hidden" style={{ height: "clamp(260px, 50vw, 560px)" }}>
-        {slides.map((slide, i) => {
-          let offset = i - activeIndex;
-          if (offset > slides.length / 2) offset -= slides.length;
-          if (offset < -slides.length / 2) offset += slides.length;
+    <>
+      <div className="fc-head">
+        <div>
+          <h2>Gallery</h2>
+          <p>The admin side: the dashboard, orders, adding and editing cars, and bids.</p>
+        </div>
+        <CarouselNav at={activeIndex} count={slides.length} onPrev={prev} onNext={next} label="screen" loop />
+      </div>
 
-          const abs = Math.abs(offset);
-          const isCenter = offset === 0;
-          const isVisible = abs <= 2;
-          const scale = isCenter ? 1 : abs === 1 ? 0.72 : 0.55;
-          const opacity = isVisible ? (isCenter ? 1 : abs === 1 ? 0.6 : 0.3) : 0;
+      <div
+        className="relative w-full mt-7"
+        tabIndex={0}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Gallery"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+        }}
+        onPointerDown={(e) => { startX.current = e.clientX; }}
+        onPointerUp={(e) => {
+          if (startX.current === null) return;
+          const dx = e.clientX - startX.current;
+          startX.current = null;
+          if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
+        }}
+      >
+        <div className="relative w-full" style={{ height: "clamp(240px, 42vw, 520px)" }}>
+          {slides.map((slide, i) => {
+            let offset = i - activeIndex;
+            if (offset > slides.length / 2) offset -= slides.length;
+            if (offset < -slides.length / 2) offset += slides.length;
 
-          return (
-            <button
-              key={slide.src}
-              onClick={() => setActiveIndex(i)}
-              disabled={isCenter}
-              aria-label={isCenter ? `Current: ${slide.label}` : `Show ${slide.label}`}
-              className="absolute top-1/2 left-1/2 transition-all duration-500 ease-out"
-              style={{
-                transform: `translate(-50%, -50%) translateX(${offset * 38}%) scale(${scale})`,
-                opacity,
-                zIndex: 10 - abs,
-                pointerEvents: !isVisible ? "none" : "auto",
-                cursor: isCenter ? "default" : "pointer",
-              }}
-            >
-              <img
-                src={slide.src}
-                alt={slide.label}
-                className="w-[58vw] max-w-[680px] rounded-xl shadow-2xl"
-                draggable={false}
+            const abs = Math.abs(offset);
+            const isCenter = offset === 0;
+            const isVisible = abs <= 2;
+            const scale = isCenter ? 1 : abs === 1 ? 0.74 : 0.56;
+            const opacity = isVisible ? (isCenter ? 1 : abs === 1 ? 0.5 : 0.2) : 0;
+
+            return (
+              <button
+                key={slide.src}
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                disabled={isCenter}
+                tabIndex={isCenter ? -1 : 0}
+                aria-label={isCenter ? `Current: ${slide.label}` : `Show ${slide.label}`}
+                className="absolute top-1/2 left-1/2 transition-all duration-500 ease-out motion-reduce:transition-none"
+                style={{
+                  transform: `translate(-50%, -50%) translateX(${offset * 40}%) scale(${scale})`,
+                  opacity,
+                  zIndex: 10 - abs,
+                  pointerEvents: !isVisible ? "none" : "auto",
+                  cursor: isCenter ? "default" : "pointer",
+                }}
+              >
+                <img
+                  src={slide.src}
+                  alt={slide.label}
+                  loading="lazy"
+                  className="w-[56vw] max-w-[640px] rounded-[16px] border border-[var(--line-2)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)]"
+                  draggable={false}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6">
+          <p className="m-0 font-[family-name:var(--font-display)] text-lg font-semibold text-[var(--text)]">{slides[activeIndex].label}</p>
+          <div className="flex gap-2">
+            {slides.map((s, i) => (
+              <button
+                key={s.src}
+                type="button"
+                onClick={() => setActiveIndex(i)}
+                aria-label={`Show ${s.label}`}
+                aria-current={i === activeIndex ? "true" : undefined}
+                className="h-2 rounded-full transition-all duration-300 motion-reduce:transition-none"
+                style={{ width: i === activeIndex ? 24 : 8, backgroundColor: i === activeIndex ? CARBAZAAR_ACCENT : "var(--line-2)" }}
               />
-            </button>
-          );
-        })}
+            ))}
+          </div>
+        </div>
       </div>
+    </>
+  );
+}
 
-      {/* Active label */}
-      <p
-        className="text-center text-white text-base md:text-lg font-bold mt-6"
-        style={{ fontFamily: "'Poppins', sans-serif" }}
-      >
-        {slides[activeIndex].label}
-      </p>
-
-      {/* Arrows */}
-      <button
-        onClick={prev}
-        aria-label="Previous"
-        className="absolute left-2 md:left-4 top-[calc(50%-2rem)] -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[rgba(45,49,61,0.85)] hover:bg-[rgba(45,49,61,1)] backdrop-blur-sm border border-[#F5F590]/20 flex items-center justify-center text-[#F5F590] hover:border-[#F5F590]/60 transition-all"
-      >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M12 4l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-      <button
-        onClick={next}
-        aria-label="Next"
-        className="absolute right-2 md:right-4 top-[calc(50%-2rem)] -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-[rgba(45,49,61,0.85)] hover:bg-[rgba(45,49,61,1)] backdrop-blur-sm border border-[#F5F590]/20 flex items-center justify-center text-[#F5F590] hover:border-[#F5F590]/60 transition-all"
-      >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M8 4l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
-
-      {/* Dots */}
-      <div className="flex justify-center gap-2 mt-6">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveIndex(i)}
-            aria-label={`Go to slide ${i + 1}`}
-            className="h-2 rounded-full transition-all duration-300"
-            style={{
-              width: i === activeIndex ? 24 : 8,
-              backgroundColor: i === activeIndex ? "#F5F590" : "rgba(255,255,255,0.25)",
-            }}
-          />
-        ))}
+/* ── Visual system: typography and colour palette as one carousel ── */
+function VisualSystemCarousel() {
+  const n = 2;
+  const { ref, at, go, onScroll, onKeyDown } = useSnapCarousel(n);
+  return (
+    <>
+      <div className="fc-head">
+        <div>
+          <h2>Visual system</h2>
+        </div>
+        <CarouselNav at={at} count={n} onPrev={() => go(at - 1)} onNext={() => go(at + 1)} label="part" />
       </div>
-    </div>
+      <div ref={ref} className="fc" tabIndex={0} role="group" aria-roledescription="carousel" aria-label="Visual system" onScroll={onScroll} onKeyDown={onKeyDown}>
+        <article className="fc-slide" aria-label="1 of 2: Typography">
+          <div className="fc-copy">
+            <span className="mono" style={{ color: CARBAZAAR_ACCENT }}>Foundations</span>
+            <h3>Typography</h3>
+            <p>
+              I picked <b>Montserrat</b> for two reasons. It stays readable at small sizes (the auction tables where dealers scan dozens of listings), and it has a wide weight range from Thin to Black, which let the homepage hero and the body copy share one font without losing personality.
+            </p>
+          </div>
+          <div className="fc-stage flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8">
+            <div aria-hidden="true" className="font-bold text-white leading-[1] font-[family-name:var(--font-montserrat)]" style={{ fontSize: "clamp(44px, 6.5vw, 88px)" }}>
+                Montserrat
+              </div>
+          <div className="flex flex-col justify-center gap-1 shrink-0 font-[family-name:var(--font-montserrat)]">
+            <span className="text-xs md:text-sm text-white/30" style={{ fontWeight: 200 }}>Extra Light</span>
+            <span className="text-xs md:text-sm text-white/30" style={{ fontWeight: 100 }}>Thin</span>
+            <span className="text-sm md:text-base text-white/40" style={{ fontWeight: 300 }}>Light</span>
+            <span className="text-sm md:text-base text-white/50" style={{ fontWeight: 400 }}>Regular</span>
+            <span className="text-base md:text-lg text-white/60" style={{ fontWeight: 500 }}>Medium</span>
+            <span className="text-base md:text-lg text-white/70 font-semibold" style={{ fontWeight: 600 }}>Semi Bold</span>
+            <span className="text-lg md:text-xl text-white/80" style={{ fontWeight: 700 }}>Bold</span>
+            <span className="text-lg md:text-xl text-white/90" style={{ fontWeight: 800 }}>Extra Bold</span>
+            <span className="text-xl md:text-2xl text-white" style={{ fontWeight: 900 }}>Black</span>
+          </div>
+          </div>
+        </article>
+        <article className="fc-slide" aria-label="2 of 2: Colour palette">
+          <div className="fc-copy">
+            <span className="mono" style={{ color: CARBAZAAR_ACCENT }}>Foundations</span>
+            <h3>Colour palette</h3>
+            <p>Five colours built around CarBazaar&apos;s yellow, <b>#F5F590</b>, with two greys, a dark navy and off-white.</p>
+          </div>
+          <div className="fc-stage flex justify-center">
+          <svg viewBox="-15 0 600 510" className="w-full max-w-[520px]" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="cp-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="30" />
+              </filter>
+            </defs>
+
+            {/* Center glow */}
+            <circle cx="260" cy="255" r="75" fill="#6B6B30" opacity="0.5" filter="url(#cp-glow)" />
+
+            {/* Color arcs — filled annular sectors, 8px corners, ~16px gaps (6°) */}
+            {/* Outer R=189, Inner R=141, band=48px, center=(260,255) */}
+            <g>
+              {/* Yellow #F5F590 — top (-52.5° to 52.5°, 105°) */}
+              <path d="M 116.4 144.8 A 8 8 0 0 1 115.0 133.8 A 189 189 0 0 1 405.0 133.8 A 8 8 0 0 1 403.6 144.8 L 378.2 164.3 A 8 8 0 0 1 366.9 163.1 A 141 141 0 0 0 153.1 163.1 A 8 8 0 0 1 141.8 164.3 Z" fill="#F5F590" />
+
+              {/* Gray #A4A5A6 — upper right (58.5° to 97.5°, 39°) */}
+              <path d="M 414.3 160.4 A 8 8 0 0 1 425.3 163.4 A 189 189 0 0 1 448.3 271.7 A 8 8 0 0 1 439.4 278.6 L 407.7 274.4 A 8 8 0 0 1 400.6 265.4 A 141 141 0 0 0 384.3 188.4 A 8 8 0 0 1 387.0 177.1 Z" fill="#A4A5A6" />
+
+              {/* Dark navy #242731 — right to bottom (103.5° to 170.5°, 67°) */}
+              <path d="M 436.0 297.2 A 8 8 0 0 1 441.8 306.6 A 189 189 0 0 1 299.0 439.9 A 8 8 0 0 1 289.9 433.5 L 284.6 402.0 A 8 8 0 0 1 291.1 392.5 A 141 141 0 0 0 395.1 295.4 A 8 8 0 0 1 404.9 289.8 Z" fill="#242731" stroke="#F5F590" strokeWidth="1.5" strokeOpacity="0.3" />
+
+              {/* White #FDFDFD — bottom left (176.5° to 230.5°, 54°) */}
+              <path d="M 271.0 435.7 A 8 8 0 0 1 263.5 444.0 A 189 189 0 0 1 119.3 381.2 A 8 8 0 0 1 121.3 371.3 L 145.9 350.8 A 8 8 0 0 1 156.7 351.0 A 141 141 0 0 0 260.6 396.0 A 8 8 0 0 1 269.1 403.7 Z" fill="#FDFDFD" />
+
+              {/* Dark gray #494B58 — left (236.5° to 301.5°, 65°) */}
+              <path d="M 109.1 354.9 A 8 8 0 0 1 98.3 352.8 A 189 189 0 0 1 94.7 163.4 A 8 8 0 0 1 105.7 160.4 L 133.0 177.1 A 8 8 0 0 1 135.7 188.4 A 141 141 0 0 0 138.2 326.0 A 8 8 0 0 1 135.7 337.2 Z" fill="#494B58" stroke="#F5F590" strokeWidth="1.5" strokeOpacity="0.3" />
+            </g>
+
+            {/* "Color" center text */}
+            <text x="260" y="268" textAnchor="middle" fill="white" fontSize="52" fontWeight="400" fontFamily="Montserrat, sans-serif" opacity="0.9">Color</text>
+
+            {/* Hex labels — 16px outside outer edge at each arc's midpoint angle */}
+            {/* Yellow mid=0°, Gray mid=78°, Navy mid=137°, White mid=203.5°, DarkGray mid=269° */}
+            <text x="260" y="50" textAnchor="middle" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#F5F590</text>
+            <text x="464" y="217" textAnchor="start" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#A4A5A6</text>
+            <text x="403" y="410" textAnchor="start" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#242731</text>
+            <text x="175" y="448" textAnchor="end" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#FDFDFD</text>
+            <text x="55" y="256" textAnchor="end" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#494B58</text>
+          </svg>
+          </div>
+        </article>
+      </div>
+    </>
   );
 }
 
@@ -1249,124 +1395,9 @@ export function CarbazaarCaseStudy() {
       </section>
 
       {/* Typography */}
-      <section id="typography" className="relative py-12 md:py-16 lg:py-20 xl:py-28 overflow-hidden bg-[var(--bg)]">
-        <div
-          className="absolute inset-0 opacity-[0.13] pointer-events-none"
-          style={{ backgroundImage: "url('/hero/card-noise.png')", backgroundSize: "1024px 1024px" }}
-        />
-
-        <div className="relative px-4 md:px-8 lg:pl-[8%] lg:pr-[8%]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-xl md:text-2xl lg:text-[32px] font-bold text-[var(--text-2)] mb-3">
-              Typography
-            </h2>
-            <div className="w-[105px] h-[3px] rounded-full bg-[#F5F590] mb-10" />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="flex flex-col lg:flex-row gap-12 lg:gap-20"
-          >
-            {/* Left: Font name + description */}
-            <div className="flex-1">
-              <h3 className="text-5xl sm:text-6xl md:text-7xl lg:text-[110px] font-bold text-white leading-[1] mb-6 md:mb-8 font-[family-name:var(--font-montserrat)]">
-                Montserrat
-              </h3>
-              <p className="text-sm md:text-base leading-relaxed text-white/70 max-w-[540px] font-[family-name:var(--font-montserrat)]">
-                I picked <span className="font-bold text-white">Montserrat</span> for two reasons. It stays readable at small sizes (the auction tables where dealers scan dozens of listings), and it has a wide weight range from Thin to Black, which let the homepage hero and the body copy share one font without losing personality.
-              </p>
-            </div>
-
-            {/* Right: Font weights */}
-            <div className="flex flex-col justify-center gap-1 shrink-0 font-[family-name:var(--font-montserrat)]">
-              <span className="text-xs md:text-sm text-white/30" style={{ fontWeight: 200 }}>Extra Light</span>
-              <span className="text-xs md:text-sm text-white/30" style={{ fontWeight: 100 }}>Thin</span>
-              <span className="text-sm md:text-base text-white/40" style={{ fontWeight: 300 }}>Light</span>
-              <span className="text-sm md:text-base text-white/50" style={{ fontWeight: 400 }}>Regular</span>
-              <span className="text-base md:text-lg text-white/60" style={{ fontWeight: 500 }}>Medium</span>
-              <span className="text-base md:text-lg text-white/70 font-semibold" style={{ fontWeight: 600 }}>Semi Bold</span>
-              <span className="text-lg md:text-xl text-white/80" style={{ fontWeight: 700 }}>Bold</span>
-              <span className="text-lg md:text-xl text-white/90" style={{ fontWeight: 800 }}>Extra Bold</span>
-              <span className="text-xl md:text-2xl text-white" style={{ fontWeight: 900 }}>Black</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Color Palette */}
-      <section id="colors" className="relative py-12 md:py-16 lg:py-20 xl:py-28 overflow-hidden bg-[var(--bg)]">
-        <div
-          className="absolute inset-0 opacity-[0.13] pointer-events-none"
-          style={{ backgroundImage: "url('/hero/card-noise.png')", backgroundSize: "1024px 1024px" }}
-        />
-
-        <div className="relative px-4 md:px-8 lg:pl-[8%] lg:pr-[8%]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-xl md:text-2xl lg:text-[32px] font-bold text-[var(--text-2)] mb-3">
-              Color Palette
-            </h2>
-            <div className="w-[105px] h-[3px] rounded-full bg-[#F5F590] mb-10" />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="flex justify-center"
-          >
-            <svg viewBox="-15 0 600 510" className="w-full max-w-[620px]" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <filter id="cp-glow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="30" />
-                </filter>
-              </defs>
-
-              {/* Center glow */}
-              <circle cx="260" cy="255" r="75" fill="#6B6B30" opacity="0.5" filter="url(#cp-glow)" />
-
-              {/* Color arcs — filled annular sectors, 8px corners, ~16px gaps (6°) */}
-              {/* Outer R=189, Inner R=141, band=48px, center=(260,255) */}
-              <g>
-                {/* Yellow #F5F590 — top (-52.5° to 52.5°, 105°) */}
-                <path d="M 116.4 144.8 A 8 8 0 0 1 115.0 133.8 A 189 189 0 0 1 405.0 133.8 A 8 8 0 0 1 403.6 144.8 L 378.2 164.3 A 8 8 0 0 1 366.9 163.1 A 141 141 0 0 0 153.1 163.1 A 8 8 0 0 1 141.8 164.3 Z" fill="#F5F590" />
-
-                {/* Gray #A4A5A6 — upper right (58.5° to 97.5°, 39°) */}
-                <path d="M 414.3 160.4 A 8 8 0 0 1 425.3 163.4 A 189 189 0 0 1 448.3 271.7 A 8 8 0 0 1 439.4 278.6 L 407.7 274.4 A 8 8 0 0 1 400.6 265.4 A 141 141 0 0 0 384.3 188.4 A 8 8 0 0 1 387.0 177.1 Z" fill="#A4A5A6" />
-
-                {/* Dark navy #242731 — right to bottom (103.5° to 170.5°, 67°) */}
-                <path d="M 436.0 297.2 A 8 8 0 0 1 441.8 306.6 A 189 189 0 0 1 299.0 439.9 A 8 8 0 0 1 289.9 433.5 L 284.6 402.0 A 8 8 0 0 1 291.1 392.5 A 141 141 0 0 0 395.1 295.4 A 8 8 0 0 1 404.9 289.8 Z" fill="#242731" stroke="#F5F590" strokeWidth="1.5" strokeOpacity="0.3" />
-
-                {/* White #FDFDFD — bottom left (176.5° to 230.5°, 54°) */}
-                <path d="M 271.0 435.7 A 8 8 0 0 1 263.5 444.0 A 189 189 0 0 1 119.3 381.2 A 8 8 0 0 1 121.3 371.3 L 145.9 350.8 A 8 8 0 0 1 156.7 351.0 A 141 141 0 0 0 260.6 396.0 A 8 8 0 0 1 269.1 403.7 Z" fill="#FDFDFD" />
-
-                {/* Dark gray #494B58 — left (236.5° to 301.5°, 65°) */}
-                <path d="M 109.1 354.9 A 8 8 0 0 1 98.3 352.8 A 189 189 0 0 1 94.7 163.4 A 8 8 0 0 1 105.7 160.4 L 133.0 177.1 A 8 8 0 0 1 135.7 188.4 A 141 141 0 0 0 138.2 326.0 A 8 8 0 0 1 135.7 337.2 Z" fill="#494B58" stroke="#F5F590" strokeWidth="1.5" strokeOpacity="0.3" />
-              </g>
-
-              {/* "Color" center text */}
-              <text x="260" y="268" textAnchor="middle" fill="white" fontSize="52" fontWeight="400" fontFamily="Montserrat, sans-serif" opacity="0.9">Color</text>
-
-              {/* Hex labels — 16px outside outer edge at each arc's midpoint angle */}
-              {/* Yellow mid=0°, Gray mid=78°, Navy mid=137°, White mid=203.5°, DarkGray mid=269° */}
-              <text x="260" y="50" textAnchor="middle" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#F5F590</text>
-              <text x="464" y="217" textAnchor="start" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#A4A5A6</text>
-              <text x="403" y="410" textAnchor="start" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#242731</text>
-              <text x="175" y="448" textAnchor="end" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#FDFDFD</text>
-              <text x="55" y="256" textAnchor="end" fill="var(--text-2)" fontSize="14" fontFamily="Montserrat, sans-serif" fontWeight="500">#494B58</text>
-            </svg>
-          </motion.div>
+      <section id="visual-system" className="sec cs-sec">
+        <div className="w">
+          <VisualSystemCarousel />
         </div>
       </section>
 
@@ -1473,215 +1504,16 @@ export function CarbazaarCaseStudy() {
       </section>
 
       {/* High Fidelity Screens */}
-      <section id="hi-fi" className="relative py-12 md:py-16 lg:py-20 xl:py-28 overflow-hidden bg-[var(--bg)]">
-        <div
-          className="absolute inset-0 opacity-[0.13] pointer-events-none"
-          style={{ backgroundImage: "url('/hero/card-noise.png')", backgroundSize: "1024px 1024px" }}
-        />
-
-        <div className="relative px-4 md:px-8 lg:pl-[8%] lg:pr-[8%]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <h2 className="text-xl md:text-2xl lg:text-[32px] font-bold text-[var(--text-2)]">
-                High Fidelity Screens
-              </h2>
-              <a
-                href="https://www.figma.com/design/rSsTkCp2ClJlvHaMKp4L3O/CarBazaar24-Overview?node-id=652-17507&t=GcnwlBv0T1aFYiQV-1"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Explore more on Figma"
-                className="group inline-flex items-center justify-center sm:justify-start gap-1.5 p-2 sm:px-4 sm:py-2 rounded-[10px] border text-xs md:text-sm font-medium transition-all hover:bg-[rgba(245,245,144,0.08)] shrink-0"
-                style={{ borderColor: "rgba(245,245,144,0.4)", color: "#F5F590" }}
-              >
-                <span className="hidden sm:inline">Explore more</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                  <path d="M5 11L11 5M11 5H6M11 5V10" stroke="#F5F590" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
-            </div>
-            <div className="w-[105px] h-[3px] rounded-full bg-[#F5F590] mb-10" />
-          </motion.div>
-
-          {/* Desktop: annotated cards with lines */}
-          <div className="hidden lg:flex flex-col gap-24">
-            {/* Card 1 — Left: Landing Page */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex flex-row gap-0"
-            >
-              <div className="w-[55%] flex flex-col items-center">
-                <div className="relative w-full">
-                  <img src="/projects/laptop-frame.png" alt="" className="relative w-full pointer-events-none" />
-                  <img
-                    src="/projects/Landing.png"
-                    alt="Landing Page"
-                    className="absolute"
-                    style={{
-                      top: "2.3%",
-                      left: "13.5%",
-                      width: "73%",
-                      height: "86.2%",
-                      objectFit: "fill",
-                      borderRadius: "8px 8px 0 0",
-                    }}
-                  />
-                </div>
-                <p className="text-white text-lg md:text-xl font-bold mt-4 tracking-[-0.48px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                  Landing Page
-                </p>
-              </div>
-              <div className="w-[45%] relative" style={{ minHeight: 300 }}>
-                <div className="absolute flex items-start gap-4" style={{ top: "6%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <div>
-                    <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Navigation Bar</h3>
-                    <p className="text-[var(--text-3)] text-sm mt-1 leading-relaxed max-w-[280px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                      User can access Home page, Cars&apos; list page, Blog page and About Us page.
-                    </p>
-                  </div>
-                </div>
-                <div className="absolute flex items-start gap-4" style={{ top: "26%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Hero Section</h3>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 2 — Right: Auctions Page */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex flex-row-reverse gap-0"
-            >
-              <div className="w-[55%] flex flex-col items-center">
-                <div className="relative w-full">
-                  <img src="/projects/laptop-frame.png" alt="" className="relative w-full pointer-events-none" />
-                  <img
-                    src="/projects/AuctionsListPage.png"
-                    alt="Auctions Page"
-                    className="absolute"
-                    style={{
-                      top: "2.3%",
-                      left: "13.5%",
-                      width: "73%",
-                      height: "86.2%",
-                      objectFit: "fill",
-                      borderRadius: "8px 8px 0 0",
-                    }}
-                  />
-                </div>
-                <p className="text-white text-lg md:text-xl font-bold mt-4 tracking-[-0.48px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                  Auctions Page
-                </p>
-              </div>
-              <div className="w-[45%] relative" style={{ minHeight: 300 }}>
-                <div className="absolute flex items-start gap-4 flex-row-reverse text-right" style={{ top: "7%", right: 0 }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Navigation Bar</h3>
-                </div>
-                <div className="absolute flex items-start gap-4 flex-row-reverse text-right" style={{ top: "28%", right: 0 }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Special Offer Poster</h3>
-                </div>
-                <div className="absolute flex items-start gap-4 flex-row-reverse text-right" style={{ top: "50%", right: 0 }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Search and Filter</h3>
-                </div>
-                <div className="absolute flex items-start gap-4 flex-row-reverse text-right" style={{ top: "67%", right: 0 }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Auctions List</h3>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card 3 — Left2: Auction Page */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex flex-row gap-0"
-            >
-              <div className="w-[55%] flex flex-col items-center">
-                <div className="relative w-full">
-                  <img src="/projects/laptop-frame.png" alt="" className="relative w-full pointer-events-none" />
-                  <img
-                    src="/projects/Auction Page.png"
-                    alt="Auction Page"
-                    className="absolute"
-                    style={{
-                      top: "2.3%",
-                      left: "13.5%",
-                      width: "73%",
-                      height: "86.2%",
-                      objectFit: "fill",
-                      borderRadius: "8px 8px 0 0",
-                    }}
-                  />
-                </div>
-                <p className="text-white text-lg md:text-xl font-bold mt-4 tracking-[-0.48px]" style={{ fontFamily: "'Poppins', sans-serif" }}>
-                  Auction Page
-                </p>
-              </div>
-              <div className="w-[45%] relative" style={{ minHeight: 300 }}>
-                <div className="absolute flex items-start gap-4" style={{ top: "7%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Profile</h3>
-                </div>
-                <div className="absolute flex items-start gap-4" style={{ top: "26%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>CTAs</h3>
-                </div>
-                <div className="absolute flex items-start gap-4" style={{ top: "40%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Tabs</h3>
-                </div>
-                <div className="absolute flex items-start gap-4" style={{ top: "57%" }}>
-                  <div className="w-[100px] h-[1px] border-t border-dashed border-[#F5F590] mt-3 shrink-0" />
-                  <h3 className="text-white text-base md:text-lg font-semibold" style={{ fontFamily: "'Poppins', sans-serif" }}>Car Details Table</h3>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Mobile: swipeable slider with captions */}
-          <HiFiSlider />
+      <section id="hi-fi" className="sec cs-sec">
+        <div className="w">
+          <HiFiCarousel />
         </div>
       </section>
 
       {/* Gallery */}
-      <section id="gallery" className="relative py-12 md:py-16 lg:py-20 xl:py-28 overflow-hidden bg-[var(--bg)]">
-        <div
-          className="absolute inset-0 opacity-[0.13] pointer-events-none"
-          style={{ backgroundImage: "url('/hero/card-noise.png')", backgroundSize: "1024px 1024px" }}
-        />
-
-        <div className="relative px-4 md:px-8 lg:pl-[8%] lg:pr-[8%]">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <h2 className="text-xl md:text-2xl lg:text-[32px] font-bold text-[var(--text-2)] mb-3">
-              Gallery
-            </h2>
-            <div className="w-[105px] h-[3px] rounded-full bg-[#F5F590] mb-10" />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-          >
-            <CarbazaarGallery />
-          </motion.div>
+      <section id="gallery" className="sec cs-sec">
+        <div className="w">
+          <CarbazaarGallery />
         </div>
       </section>
 

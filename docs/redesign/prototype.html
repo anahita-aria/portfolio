@@ -530,6 +530,24 @@ table.ba td:first-child{color:var(--text);font-weight:500}
 .fig-title{margin:40px 0 0!important}
 .fig-title + p{margin:8px 0 0;max-width:none}
 .case .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.live-pill{display:inline-flex;align-items:center;gap:8px;font:12px var(--font-mono);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:999px;padding:4px 12px}
+.live-pill i{width:7px;height:7px;border-radius:9px;background:var(--ok);animation:pulse 1.8s infinite}
+.tldr{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+@container (max-width:800px){.tldr{grid-template-columns:1fr}}
+.tldr div{background:var(--surface);padding:24px}
+.tldr small{font:500 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.tldr p{margin:10px 0 0;color:var(--text);font-size:16px;max-width:none}
+.need{font:600 18px/1.3 var(--font-display);color:var(--text)}
+.dec2{display:grid;grid-template-columns:minmax(280px,5fr) 7fr;gap:36px;align-items:center;padding:40px 0;border-top:1px solid var(--line)}
+.dec2:first-child{border-top:0}
+.dec2:nth-child(even) .dec2-txt{order:2}
+@container (max-width:900px){.dec2{grid-template-columns:1fr;gap:16px}.dec2:nth-child(even) .dec2-txt{order:0}}
+.dec2 small{font:12px var(--font-mono);color:var(--accent)}
+.dec2 h3{margin:6px 0 14px;font:600 26px/1.2 var(--font-display);letter-spacing:-.02em}
+.dec2 .why{color:var(--text-2)}
+.dec2 .to{font-size:14px;color:var(--text-3)}
+.dec2 .to b,.dec2 .why b{color:var(--text)}
+.dec2 .shot{margin:0}
 /* system page */
 .sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .sw{border:1px solid var(--line);border-radius:14px;overflow:hidden;font:12px var(--font-mono)}
@@ -940,75 +958,76 @@ table.ba td:first-child{color:var(--text);font-weight:500}
   <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
     <div class="w">
       <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
-      <p class="mono muted" style="font-size:12px;margin:16px 0 12px">Case study · B2B luxury car auctions · June – August 2023</p>
-      <h1 class="h-lg" style="max-width:940px">CarBazaar: one place for European dealers to source, bid and track luxury cars</h1>
-      <p class="lead">Dealers were juggling 3 to 5 auction sites with inconsistent data, manual request tracking and no idea where a request stood. I designed one platform for discovering, bidding on and procuring premium vehicles.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 12px"><p class="mono muted" style="font-size:12px;margin:0">Case study · B2B marketplace · Max Holding · 2023</p><span class="live-pill"><i></i>Shipped · used by dealers</span></div>
+      <h1 class="h-lg" style="max-width:980px">CarBazaar: I replaced five auction sites with one platform for luxury car dealers</h1>
+      <p class="lead">European dealers sourced cars across 3 to 5 auction platforms, tracked requests in spreadsheets and missed time-sensitive auctions. As the only designer, I took CarBazaar from research to a shipped product in which dealers find, bid on and request cars in one place.</p>
       <div class="facts-row">
-        <div><span>Role</span>Senior Product Designer, Max Holding</div>
+        <div><span>My role</span>Sole product designer, research to handoff</div>
+        <div><span>Team</span>1 product manager, 3 developers</div>
+        <div><span>Timeline</span>6 weeks of design, June – August 2023</div>
         <div><span>Users</span>Luxury car dealers and platform admins</div>
-        <div><span>Timeline</span>6 weeks, June – August 2023</div>
-        <div><span>Platform</span>Web app, B2B</div>
       </div>
-      <div class="results">
-        <div><b>10</b><span>interviews: 5 dealers and 5 platform admins</span></div>
-        <div><b>90%</b><span>struggled with manual searches across fragmented platforms</span></div>
-        <div><b>3–5 → 1</b><span>auction tools consolidated into one dashboard</span></div>
-        <div><b>[METRIC]</b><span>[pilot result, e.g. manual request processing cut by X%]</span></div>
-      </div>
-      <figure class="shot" style="margin-top:40px"><img src="media/cb-cover.webp" alt="CarBazaar24 landing page" loading="lazy"></figure>
+      <figure class="shot"><img src="media/cb-cover.webp" alt="CarBazaar24 landing page" loading="lazy"></figure>
     </div>
   </section>
-  <section class="sec cs-sec" data-sec="problem" data-spec="case.problem">
-    <div class="w two"><h2>Problem and goals</h2><div>
-      <p>European luxury car dealers source inventory across a patchwork of auction platforms with inconsistent data, manual request tracking and no visibility into where a request stands. They miss auctions, source slowly and can't show clients reliable provenance. In interviews, dealers reported spending [hours per week] on tool-switching instead of closing deals.</p>
-      <p class="quote">Consolidate auctions, automate request workflows, and give dealers real-time status across the procurement pipeline.</p>
+
+  <section class="sec cs-sec" data-sec="summary" data-spec="case.tldr · 3 col">
+    <div class="w">
+      <p class="tag" style="margin:0 0 16px">The short version</p>
+      <div class="tldr">
+        <div><small>Problem</small><p>Dealers lost hours a week checking several auction sites with inconsistent data. They had no way to ask for the cars their clients wanted, and no view of where a request stood.</p></div>
+        <div><small>What I did</small><p>Ran 10 interviews with dealers and admins and audited Auto1 and Copart. I designed the dealer platform and admin tools end to end: IA, flows, wireframes, UI and a clickable prototype.</p></div>
+        <div><small>Outcome</small><p>Shipped and used by dealers. Auctions from many sources, car requests and request tracking now live in one product, and admins set rules instead of updating every request by hand.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="research" data-spec="case.research · bars + audit">
+    <div class="w two"><h2>What research told me</h2><div>
+      <p>I ran 10 semi-structured interviews of 45 minutes each, with 5 active dealers and 5 platform administrators. Each person walked me through how they find and buy cars today, the tools they use and where they get stuck.</p>
+      <div class="obs" data-obs></div>
+      <p style="margin-top:28px">A competitor audit showed the gap. <b>Auto1</b> offers vehicle history and <b>Copart</b> offers auction management, but neither lets dealers request a car or pulls auctions in from other sources.</p>
+      <div class="tbl-wrap" style="margin-top:12px"><table class="ba" data-comp></table></div>
     </div></div>
   </section>
-  <section class="sec cs-sec" data-sec="process" data-spec="case.process · 6 weeks">
-    <div class="w"><h2 style="margin-bottom:12px">Six weeks, five phases</h2><div class="phases" data-phases="cb"></div></div>
+
+  <section class="sec cs-sec" data-sec="who" data-spec="case.personas · 4 cards">
+    <div class="w"><h2 style="margin-bottom:12px">Who I designed for</h2><p>Four proto-personas built from the interviews and the competitor research. Dealers need speed and choice; admins need data they can trust.</p>
+      <div class="quote-grid" data-quotes></div></div>
   </section>
-  <section class="sec cs-sec" data-sec="challenges" data-spec="case.challenges · 4 cards">
-    <div class="w"><h2 style="margin-bottom:24px">Business challenges</h2><div class="card-grid" data-cards="challenges"></div>
-      <p style="margin-top:24px"><b>Who it's for.</b> Independent and mid-size European luxury car dealers (25–55) who source 10–50+ vehicles a month across several auction platforms, and the admins who manage inventory, dealer verification and auctions.</p></div>
+
+  <section class="sec cs-sec" data-sec="decisions" data-spec="case.decisions · 4 with screens">
+    <div class="w"><h2 style="margin-bottom:8px">Four design decisions</h2><p>Each one answers a finding from research.</p>
+      <div data-cbdecisions></div></div>
   </section>
-  <section class="sec cs-sec" data-sec="research" data-spec="case.research · observations">
-    <div class="w"><h2 style="margin-bottom:12px">User research</h2><p>I ran 10 semi-structured interviews, 45 minutes each: 5 active dealers and 5 platform administrators. Each walked through their real procurement workflow, the tools they use and where they get stuck. Five patterns came up again and again, and they set the feature priorities.</p>
-      <div class="obs" data-obs></div></div>
+
+  <section class="sec cs-sec" data-sec="structure" data-spec="case.ia · image">
+    <div class="w two"><h2>Structure</h2><div>
+      <p>Six top-level areas came out of card sorting: <b>Auctions, My Cars, My Requests, Profile, Blog and About</b>. Auctions and requests sit side by side, because dealers move between "what's for sale" and "what I asked for" all day.</p>
+      <figure class="shot"><img src="media/cb-ia.webp" alt="CarBazaar information architecture" loading="lazy"></figure>
+    </div></div>
   </section>
-  <section class="sec cs-sec" data-sec="personas" data-spec="case.personas · 4 + primary">
-    <div class="w"><h2 style="margin-bottom:24px">Personas</h2>
-      <div class="quote-grid" data-quotes></div>
-      <div class="primary-persona">
-        <div class="pp-head"><span class="tag">Primary persona</span><h3>Markus Engel, 38</h3><p>Independent luxury car dealer, Munich. MBA in Automotive Management, 12 years in the industry, sources 20–30 premium vehicles a month across European auctions.</p></div>
-        <div class="pair"><div><h4>Goals</h4><ul class="ticks" data-list="goals"></ul></div><div><h4>Pain points</h4><ul class="ticks warn" data-list="pains"></ul></div></div>
-      </div>
+
+  <section class="sec cs-sec" data-sec="final-screens" data-spec="case.gallery · 6">
+    <div class="w"><h2 style="margin-bottom:24px">Final screens</h2><div class="gallery" data-gallery="cb"></div>
+      <figure class="shot" style="margin-top:32px"><video src="media/cb-prototype.mp4" muted loop playsinline controls preload="metadata" aria-label="CarBazaar clickable prototype walkthrough"></video><figcaption>Clickable prototype: browsing, bidding and requesting a car</figcaption></figure></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="outcome" data-spec="case.outcome · 2 col">
+    <div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px">
+      <div><h2 style="margin-bottom:16px">Outcome</h2>
+        <p>CarBazaar shipped and dealers use it. I worked with the PM and three developers from research to handoff, so the developers built what dealers had asked for in the interviews.</p>
+        <p><b>What I'd measure next:</b> hours a week dealers spend sourcing (interviews put it at 8+), auctions missed per month, and the time from a car request to a matching auction.</p></div>
+      <div><h2 style="margin-bottom:16px">What I learned</h2>
+        <p><b>In B2B, trust is a feature.</b> Dealers spend real money on cars they can't see, so history, documents and verified sellers mattered as much as speed.</p>
+        <p><b>Design for the admin too.</b> The dealer experience only stays fast if the people keeping the data clean have good tools.</p>
+        <p><b>Six weeks is enough when research picks the scope.</b> The findings told us what to build first and what could wait.</p></div>
     </div>
-  </section>
-  <section class="sec cs-sec" data-sec="empathy-map" data-spec="case.empathy · 4 quadrants">
-    <div class="w"><h2 style="margin-bottom:24px">Empathy map</h2><div class="empathy" data-empathy></div></div>
-  </section>
-  <section class="sec cs-sec" data-sec="competitive-analysis" data-spec="case.competitive · table">
-    <div class="w"><h2 style="margin-bottom:12px">Competitive analysis</h2><p>No competitor covered requests, crawling and recommendations together. These became CarBazaar's unique features.</p>
-      <div class="tbl-wrap"><table class="ba" data-comp></table></div>
-      <div class="card-grid" data-cards="features" style="margin-top:24px"></div></div>
-  </section>
-  <section class="sec cs-sec" data-sec="information-architecture" data-spec="case.ia · image">
-    <div class="w"><h2 style="margin-bottom:12px">Information architecture</h2><p>Six top-level areas: Auctions, My Cars, My Requests, Profile, Blog and About. Card sorting decided what sits where.</p>
-      <figure class="shot"><img src="media/cb-ia.webp" alt="CarBazaar information architecture" loading="lazy"></figure></div>
-  </section>
-  <section class="sec cs-sec" data-sec="wireframes" data-spec="case.wireframes">
-    <div class="w"><h2 style="margin-bottom:12px">Wireframes</h2><p>Low-fidelity layouts locked the hierarchy before any styling: hero, most popular cars, search and filter, auction lists.</p>
-      <figure class="shot"><img src="media/cb-landing.webp" alt="CarBazaar landing page wireframe" loading="lazy"></figure></div>
-  </section>
-  <section class="sec cs-sec" data-sec="high-fidelity" data-spec="case.hifi · gallery">
-    <div class="w"><h2 style="margin-bottom:24px">High-fidelity screens</h2><div class="gallery" data-gallery="cb"></div></div>
-  </section>
-  <section class="sec cs-sec" data-sec="prototype" data-spec="case.prototype · video">
-    <div class="w"><h2 style="margin-bottom:24px">Prototype</h2><figure class="shot"><video src="media/cb-prototype.mp4" muted loop playsinline controls preload="metadata" aria-label="CarBazaar clickable prototype walkthrough"></video></figure></div>
   </section>
   <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-azki"><span class="mono muted" style="font-size:12px">Next case study</span><b>Azki: three connected panels for selling insurance →</b></a></div></section>
   <slot-foot></slot-foot>
 </template>
+
 
 <!-- CASE STUDY: generic draft (filled from data) -->
 <template id="p-cs-draft">
@@ -1139,7 +1158,7 @@ table.ba td:first-child{color:var(--text);font-weight:500}
 const CASES = [
   { id:'cs-vibe', f:['fintech','system'], meta:'Design system · 2026 · in production', t:'An AI-native design system for a DeFi trading platform', d:'I mapped Figma to code, shipped the UI myself and taught the AI agents to build with the system.', m:[['131','PRs merged'],['~46','primitives built'],['1–2 days','component handoff']], tags:['Design systems','Claude Code','Storybook'], slot:'Storybook foundations and the What\'s New card', bg:'--slot-a' },
   { id:'cs-backed', f:['fintech','system'], meta:'DeFi governance and vaults · 2024 – present', t:'Backed: a DeFi protocol experts respect and first-timers can use', d:'Vault automation, governance and rebasing yield, redesigned with simple defaults first and advanced controls one click away.', m:[['7 → 3','steps in core flows'],['40%','faster shipping'],['5','user segments']], tags:['DeFi','Governance','Design system'], img:'media/backed-cover.webp', bg:'--slot-b' },
-  { id:'cs-carbazaar', f:['enterprise'], meta:'B2B luxury car auctions · 2023', t:'CarBazaar: one place to source, bid and track luxury cars', d:'Dealers juggled 3 to 5 auction sites. This consolidates them into one dashboard for sourcing, bidding and requests.', m:[['10','interviews'],['3–5 → 1','auction tools'],['6 weeks','to prototype']], tags:['B2B','Research','Marketplace'], img:'media/cb-cover.webp', bg:'--slot-d' },
+  { id:'cs-carbazaar', f:['enterprise'], meta:'B2B luxury car auctions · 2023', t:'CarBazaar: five auction sites replaced by one platform for luxury car dealers', d:'As the only designer, I took it from 10 interviews to a shipped product where dealers find, bid on and request cars in one place.', m:[['Shipped','used by dealers'],['3–5 → 1','auction sites replaced'],['Solo','designer, 6 weeks']], tags:['B2B','Marketplace','Research'], img:'media/cb-cover.webp', bg:'--slot-d' },
   { id:'cs-azki', f:['enterprise'], meta:'B2B2C insurance · 2022–2023', t:'Azki: three connected panels for selling insurance', d:'Admin, seller and back-office panels redesigned around how operators and sellers actually work.', m:[['20→60%','conversion'],['40→10%','user errors'],['70%','team adoption']], tags:['B2B2C','Research','Enterprise'], slot:'Seller and back-office panels', bg:'--slot-c' },
   { id:'cs-gold', f:['fintech','system'], meta:'Precious-metals trading · 2026 · freelance', t:'A gold trading platform, from PRD to high-fidelity UI', d:'Trading, wallet, AI-assisted KYC, junior accounts and a marketplace for gold and jewelry galleries.', m:[['20+','products benchmarked'],['3','surfaces'],['0→1','design system']], tags:['Fintech','Mobile','Marketplace'], slot:'Mobile trading and KYC screens', bg:'--slot-d' },
 ];
@@ -1164,14 +1183,19 @@ const RICH = {
   prio:[['Deposit','All personas','Get started; grow portfolio','Confusing workflows for beginners','High'],['Withdraw','All personas','Access funds easily','Unclear process; high gas costs','High'],['Onboarding','Beginners and intermediate (new)','Build confidence','Overwhelming UX; unclear terminology','High'],['Staking','All personas','Earn rewards steadily','Complex UX; high gas costs','High'],['Reward mechanisms','All personas','Unlock NFT utility','Missed opportunities; low visibility','High'],['Portfolio analytics','Intermediate and experts','Track performance','No central tracking; unclear ROI','High'],['Wrapping and unwrapping','Intermediate and experts','Manage assets efficiently','Confusing flows; high gas fees','Medium'],['Governance tools','Intermediate and experts (existing)','Shape the platform','Opaque governance; no execution layer','Medium'],['Gas fee optimization','All personas','Reduce transaction costs','High gas discourages engagement','Medium'],['Equity token management','Intermediate and experts (existing)','Stake and govern efficiently','Manual tracking; unclear impact','Medium'],['Tutorials, docs and test mode','Beginners and intermediate','Learn and test safely','Poor docs; reliance on Discord','Medium']],
   vids:[['media/backed-dashboard.mp4','Dashboard','One screen for the user\u2019s position: real-time Net APR, total holdings and recent activity across vaults, with charts for deposits, withdrawals and staking.'],['media/backed-vaultlist.mp4','Vaults list','Every vault as a card with status, APR, deposit capacity and the user\u2019s balance, to compare, filter and jump in. It scales as vaults are added.'],['media/backed-vaultpage.mp4','Vault details','The vault\u2019s metrics, the user\u2019s Babe, Wrapped Babe and Staked Babe balances, a deposit module, performance charts and transaction history.'],['media/backed-governance.mp4','Governance','Voting power, proposal status, quorum and past decisions on one screen. Locking tokens for veEQ power is one flow with a duration slider, not a wizard.']],
   challenges:[['Crawling data consistency','Auction platforms use different formats, structures and update cycles. The gaps break dealer trust and cause missed auctions.'],['Validating dealers','Verifying dealers across borders needs an identity flow that balances security with onboarding speed.'],['Managing auction inventory','Keeping listings accurate and real-time across crawled sources, without duplicate or stale entries.'],['Validating purchases','Transparent purchase verification so buyers trust high-value transactions.']],
-  obs:[[90,'struggle with manual searches across fragmented auction platforms','4/5 dealers · 5/5 admins'],[80,'of dealers rely on limited inventory sources','4/5 dealers'],[60,'of dealers have no way to request specific inventory','3/5 dealers'],[50,'face transparency gaps in vehicle histories and pricing','3/5 dealers · 2/5 admins'],[30,'struggle to keep up with inventory changes and market trends','1/5 dealers · 2/5 admins']],
-  quotes:[['I need one place to find the best deals, not ten.','Senior manager, luxury dealership'],['I can\u2019t compete if I don\u2019t see the inventory first.','Independent dealer, Milan'],['Keeping inventory accurate across crawled sources is a nightmare.','Platform admin, auto auction group'],['Every unverified purchase is a liability for us.','Operations lead, EU auto exchange']],
+  obs:[[90,'searched several auction platforms by hand','4/5 dealers · 5/5 admins'],[80,'of dealers rely on limited inventory sources','4/5 dealers'],[60,'of dealers have no way to request specific inventory','3/5 dealers'],[50,'face transparency gaps in vehicle histories and pricing','3/5 dealers · 2/5 admins'],[30,'struggle to keep up with inventory changes and market trends','1/5 dealers · 2/5 admins']],
+  quotes:[['Needs one place to find the best deals','Dealership manager: sources 20–30 premium cars a month and checks several sites every morning.'],['Needs to see inventory first','Independent dealer: loses deals when a rare car sells on a site they didn\u2019t check.'],['Needs inventory data that stays accurate','Platform admin: keeps listings pulled from many sources current and without duplicates.'],['Needs every purchase verified','Operations lead: treats an unverified purchase as a liability.']],
+  cbDecisions:[
+    ['01','Bring every auction into one feed','90% of the people I interviewed searched several auction sites by hand.','A crawler pulls listings from external auction sites and creates auctions automatically. Dealers browse them all in one list, with one set of filters for model, fuel, body, gearbox, doors and mileage.','Crawled data comes in different shapes, so the admin side has tools to catch duplicates and stale listings before dealers see them.','media/cb-auctions.webp','Auctions list with unified search and filters'],
+    ['02','Let dealers ask for the car they need','60% of dealers had no way to influence what came up for sale.','Dealers submit a request for a specific car. Requests feed future auctions, and each one has a status the dealer can check at any time, so there are no more phone calls or spreadsheets.','A request doesn\u2019t guarantee a car, so the statuses had to set honest expectations at each stage.','media/cb-g-new-car.webp','Requesting a new car'],
+    ['03','Turn admin busywork into rules','Admins updated every request status by hand, which slowed answers to dealers.','Admins set rules that move requests through their statuses automatically, and handle only the exceptions themselves.','Rules have to stay readable, so admins can see why a request moved and can still change it by hand.','media/cb-g-dashboard.webp','Admin dashboard'],
+    ['04','Make high-value purchases feel safe','Half the people I interviewed pointed to gaps in vehicle history and pricing data.','Every car has a detail page with general info, equipment and documents, sellers are verified, and purchases go through a verification step before they complete.','More checks mean more steps, so verification happens in the background where it can, and the bid and Buy Now paths stay short.','media/cb-car-details.webp','Car details page: general info, equipment and documents (wireframe)']],
   goals:['Cut vehicle sourcing from 8+ hours a week to under 3 with one platform.','Real-time visibility into request status and auction timelines.','Broader European inventory for rare and premium models.'],
   pains:['Spends 40% of work time across 3–5 auction platforms with different interfaces.','Tracks requests in spreadsheets and email threads.','Misses time-sensitive auctions without real-time notifications.','Can\u2019t verify vehicle history, so hesitates on high-value bids.'],
   empathy:[['Thinks',['There has to be a way to bring all these auction sources into one workflow.','Every hour searching is an hour not closing deals.','With verified histories upfront, I\u2019d bid with far more confidence.']],['Feels',['Overwhelmed by constant switching between platforms.','Anxious about missing time-sensitive auctions.','Skeptical of data accuracy after past inconsistent listings.']],['Does',['Checks 3–5 platforms every morning, 1–2 hours of manual search.','Keeps a spreadsheet of requests and their status.','Calls platform support to verify listings.']],['Says',['\u201cI spend half my morning checking three sites for new listings.\u201d','\u201cLast month I missed a rare Porsche auction because the email came 4 hours late.\u201d','\u201cIf one platform did what I need five for, I\u2019d switch immediately.\u201d']]],
   comp:{cols:['CarBazaar24','Auto1','Copart'],rows:[['Request a car',[1,0,0]],['Crawling auctions',[1,0,0]],['Detailed vehicle history reports',[1,1,0]],['AI-powered auction recommendations',[1,0,0]],['Integrated auction management tools',[1,0,1]]]},
   features:[['Automated auction creation','A crawler pulls listings from external auction sites and creates them automatically, so inventory grows without manual entry.'],['Requesting desired cars','Dealers request specific vehicles that feed future auctions, so they influence what comes up for bid.'],['Rule-based request handling','Admins set rules that update request status automatically, cutting manual processing.'],['One platform','Auctions, requests and inventory tracking in one hub, replacing the 3 to 5 tools dealers juggled.']],
-  gallery:[['media/cb-auctions.webp','Auctions list with search and filters'],['media/cb-auction.webp','Auction detail and bidding'],['media/cb-car-details.webp','Car details: specs, equipment and documents'],['media/cb-g-dashboard.webp','Admin dashboard'],['media/cb-g-orders.webp','Orders'],['media/cb-g-new-car.webp','Request a new car'],['media/cb-g-announcements.webp','Announcements'],['media/cb-g-profile.webp','Profile'],['media/cb-login.webp','Sign in']],
+  gallery:[['media/cb-auction.webp','Auction detail and bidding'],['media/cb-g-orders.webp','My Cars: orders'],['media/cb-g-announcements.webp','Announcements'],['media/cb-g-profile.webp','Profile and account'],['media/cb-login.webp','Sign in'],['media/cb-landing.webp','Early wireframe: landing page']],
 };
 // ---------- animated flows: nodes [kind,class,x,y,w,h,lines], edges [points], labels [x,y,text,anchor] ----------
 const FLOWS = {
@@ -1234,7 +1258,8 @@ function fillRich(root){
   set('[data-cards="challenges"]', RICH.challenges.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join(''));
   set('[data-cards="features"]', RICH.features.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join(''));
   set('[data-obs]', RICH.obs.map(([p,t,g]) => `<div><b>${p}%</b><div><span>${t}</span><div class="bar-o"><i style="width:${p}%"></i></div><small>${g}</small></div></div>`).join(''));
-  set('[data-quotes]', RICH.quotes.map(([qq,w]) => `<div><q>${qq}</q><span>${w}</span></div>`).join(''));
+  set('[data-quotes]', RICH.quotes.map(([qq,w]) => `<div><b class="need">${qq}</b><span>${w}</span></div>`).join(''));
+  set('[data-cbdecisions]', RICH.cbDecisions.map(([n,t,why,what,trade,img,cap]) => `<article class="dec2"><div class="dec2-txt"><small>${n}</small><h3>${t}</h3><p class="why"><b>Why:</b> ${why}</p><p>${what}</p><p class="to"><b>Trade-off:</b> ${trade}</p></div><figure class="shot"><img src="${img}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure></article>`).join(''));
   set('[data-list="goals"]', RICH.goals.map(x=>`<li>${x}</li>`).join(''));
   set('[data-list="pains"]', RICH.pains.map(x=>`<li>${x}</li>`).join(''));
   set('[data-empathy]', RICH.empathy.map(([h,l]) => `<div><h4>${h}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''));
@@ -1284,7 +1309,7 @@ const PAGES = {
   contact:{t:'Contact', url:'/contact', d:'Every way to reach me, with the CV download.'},
   'cs-vibe':{t:'AI-native design system', url:'/work/design-system', d:'The full case study, from the Doc. Picture and video slots are where your screenshots and recordings go. The product stays unnamed.'},
   'cs-backed':{t:'Backed', url:'/work/backed', d:'Everything from the live site: research with five segments, feature priorities, the governance analysis, flows, design system and the four screen recordings.'},
-  'cs-carbazaar':{t:'CarBazaar', url:'/work/carbazaar', d:'Everything from the live site: research, personas, empathy map, competitive analysis, IA, wireframes, screens and the prototype video. Metrics the live site marks as to-be-confirmed stay in [brackets].'},
+  'cs-carbazaar':{t:'CarBazaar', url:'/work/carbazaar', d:'Rewritten for recruiters: outcome first, a 20-second summary, the research findings, four design decisions with their screens and trade-offs, then the final screens and what I learned. No invented numbers.'},
   'cs-azki':{t:'Azki', url:'/work/azki', d:'Draft built from the CV: role, timeline and the three results are in; the problem, decisions and measurement are marked in [brackets].'},
   'cs-gold':{t:'Gold trading platform', url:'/work/gold-trading', d:'Draft built from the CV: research, process and scope are in; problem framing and outcome are marked in [brackets].'},
   system:{t:'Tokens and components', url:'/system', d:'The parts every page uses, in both themes: the handoff for Claude Code in the ClaudeCV repo.'},
