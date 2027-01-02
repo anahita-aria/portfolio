@@ -24,7 +24,7 @@ export function MobileCollapsible({
   summary,
   hint = "Tap to expand",
   children,
-  accent = "#a2ffd2",
+  accent = "var(--accent)",
 }: Props) {
   const [open, setOpen] = useState(false);
 
@@ -35,7 +35,7 @@ export function MobileCollapsible({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="lg:hidden w-full px-5 py-5 bg-[#2d313d]/60 border border-dashed border-white/15 rounded-2xl transition-all duration-300 hover:bg-[#2d313d]/85 hover:border-white/30 group flex items-center justify-between gap-4 text-left"
+        className="lg:hidden w-full px-5 py-5 bg-[var(--surface)]/60 border border-dashed border-white/15 rounded-2xl transition-all duration-300 hover:bg-[var(--surface)]/85 hover:border-white/30 group flex items-center justify-between gap-4 text-left"
       >
         <div className="min-w-0 flex-1">
           <p className="text-white text-sm md:text-base font-semibold leading-snug">

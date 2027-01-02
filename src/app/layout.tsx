@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { Aldrich, Inter, Manrope, Montserrat, Poppins, Rowdies, Zen_Dots } from "next/font/google";
+import { Aldrich, Inter, JetBrains_Mono, Manrope, Montserrat, Poppins, Rowdies, Space_Grotesk, Zen_Dots } from "next/font/google";
 import "./globals.css";
-import { GlobalNav } from "@/components/global-nav";
-import { Footer } from "@/components/footer";
+import "./site.css";
+import { SiteShell } from "@/components/site/site-shell";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-jetbrains",
 });
 
 const poppins = Poppins({
@@ -46,9 +58,9 @@ const rowdies = Rowdies({
 });
 
 export const metadata: Metadata = {
-  title: "Anahita Aria — Product Designer",
+  title: "Anahita Aria · Senior Product Designer",
   description:
-    "Portfolio of Anahita Aria, a Product Designer with 6+ years of experience in UX/UI design, user research, and design systems.",
+    "Portfolio of Anahita Aria, a Senior Product Designer with 8+ years in fintech, crypto and design systems, shipping UI to production with AI.",
 };
 
 export default function RootLayout({
@@ -57,11 +69,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} ${montserrat.variable} ${zenDots.variable} ${aldrich.variable} ${manrope.variable} ${rowdies.variable} antialiased`}>
-      <body className="min-h-screen flex flex-col font-sans">
-        <GlobalNav />
-        <main className="flex-1">{children}</main>
-        <Footer />
+    <html lang="en" data-theme="dark" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} ${poppins.variable} ${montserrat.variable} ${zenDots.variable} ${aldrich.variable} ${manrope.variable} ${rowdies.variable} antialiased`}>
+      <body className="min-h-screen font-sans">
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

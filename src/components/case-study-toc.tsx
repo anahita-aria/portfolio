@@ -12,7 +12,7 @@ interface Props {
   accent?: string;
 }
 
-export function CaseStudyToc({ sections, accent = "#a2ffd2" }: Props) {
+export function CaseStudyToc({ sections, accent = "var(--accent)" }: Props) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? "");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -51,6 +51,7 @@ export function CaseStudyToc({ sections, accent = "#a2ffd2" }: Props) {
   return (
     <nav
       aria-label="Case study sections"
+      data-lens="hide"
       className="hidden lg:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-3 py-4"
     >
       {sections.map(({ id, label }) => {
@@ -76,7 +77,7 @@ export function CaseStudyToc({ sections, accent = "#a2ffd2" }: Props) {
               }`}
               style={{
                 color: accent,
-                backgroundColor: showLabel ? "rgba(36, 39, 49, 0.85)" : "transparent",
+                backgroundColor: showLabel ? "rgba(11, 11, 13, 0.85)" : "transparent",
               }}
             >
               {label}
