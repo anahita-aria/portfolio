@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BACKED_HTML, CARBAZAAR_HTML } from "@/components/site/case-templates";
+import { BACKED_HTML, CARBAZAAR_HTML, GOLD_HTML } from "@/components/site/case-templates";
 import { fillRich } from "@/components/site/rich";
 
-const HTML: Record<string, string> = { backed: BACKED_HTML, carbazaar: CARBAZAAR_HTML };
+const HTML: Record<string, string> = { backed: BACKED_HTML, carbazaar: CARBAZAAR_HTML, "gold-investment": GOLD_HTML };
 
 /* A full case study from the prototype: static markup, then carousels, flows, persona stack and videos wired up */
-export function RichCaseStudy({ slug }: { slug: "backed" | "carbazaar" }) {
+export function RichCaseStudy({ slug }: { slug: "backed" | "carbazaar" | "gold-investment" }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

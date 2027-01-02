@@ -30,7 +30,8 @@ Facts (dates, titles, numbers) come from the CV in `docs/redesign/AnahitaAria_Se
 | `/case-study/ai-design-system` | AI-native design system | New. Never name the product (no "Vibe"); show no code, only screenshots |
 | `/case-study/backed` | Backed | Keep all existing content and media; restyle to the new system |
 | `/case-study/carbazaar` | CarBazaar | Replace the current content with the prototype's version (outcome-first, summary, research, four decisions with screens, outcome). Keep every fact from the current version (10 interviews, observations, personas, Markus, empathy map); only the structure and copy change. Remove every `[METRIC TBD]` placeholder. Reuse the existing images and prototype video |
-| `/case-study/azki`, `/case-study/gold-trading` | Drafts | Build the template, but keep them out of navigation and the sitemap until I give the content. Keep `[bracket]` placeholders out of production |
+| `/case-study/gold-investment` | Gold investment app | Full case study from the prototype. Images are in `public/projects/gold/`. Never name the client or brand; prices stay in USD |
+| `/case-study/azki` | Draft | Build the template, but keep it out of navigation and the sitemap until I give the content. Keep `[bracket]` placeholders out of production |
 
 Remove `roomie-match` and `/lab` if nothing links to them, after telling me.
 

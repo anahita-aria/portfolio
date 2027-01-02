@@ -428,9 +428,9 @@ export function CarbazaarPage() {
 
       <section className="sec" data-spec="case.next" style={{ paddingTop: 64 }}>
         <div className="w">
-          <Link className="next-cs" href="/case-study/backed">
+          <Link className="next-cs" href="/case-study/gold-investment">
             <span className="mono muted" style={{ fontSize: 12 }}>Next case study</span>
-            <b>Backed: a DeFi protocol experts respect and first-timers can use →</b>
+            <b>A gold investment app where verification grows with the user →</b>
           </Link>
         </div>
       </section>

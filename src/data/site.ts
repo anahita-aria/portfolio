@@ -22,11 +22,6 @@ export interface SiteCase {
   metrics: [string, string][];
   tags: string[];
   image: string;
-  /* Case-study page header */
-  lead: string;
-  facts: [string, string][];
-  results: [string, string][];
-  accent: string;
 }
 
 export const CASES: SiteCase[] = [
@@ -44,21 +39,6 @@ export const CASES: SiteCase[] = [
     ],
     tags: ["DeFi", "Governance", "Design system"],
     image: "/media/backed-cover.webp",
-    lead:
-      "Backed's protocol was powerful, but its interface confused people. Hidden rebasing mechanics, fragmented vault flows and no governance onboarding pushed users away.",
-    facts: [
-      ["Role", "Product designer, end to end: research, flows, design system, high fidelity"],
-      ["Team", "Me and a four-person dev team"],
-      ["Timeline", "2024 – present"],
-      ["Tools", "Figma variables, HeroUI, Chart.js"],
-    ],
-    results: [
-      ["7 → 3", "steps to deposit, claim rewards or open a vault"],
-      ["40%", "faster feature shipping after the design system"],
-      ["0 → 1", "governance and NFT rewards, designed from scratch"],
-      ["7", "DeFi protocols benchmarked"],
-    ],
-    accent: "#53B9AB",
   },
   {
     slug: "carbazaar",
@@ -74,21 +54,21 @@ export const CASES: SiteCase[] = [
     ],
     tags: ["B2B", "Marketplace", "Research"],
     image: "/media/cb-cover.webp",
-    lead:
-      "Dealers sourced inventory across a patchwork of auction platforms, tracked requests by hand and couldn't see where a request stood. I designed the platform that brings it into one place.",
-    facts: [
-      ["Role", "Product designer: research, IA, UI and prototype"],
-      ["Research", "10 interviews: 5 dealers, 5 platform admins"],
-      ["Timeline", "June – August 2023"],
-      ["Surfaces", "Dealer dashboard, auctions, requests, admin"],
+  },
+  {
+    slug: "gold-investment",
+    filters: ["fintech", "system"],
+    meta: "Precious-metals investing · 2026 · freelance",
+    title: "A gold investment app where verification grows with the user",
+    description:
+      "Progressive verification, an AI-assisted ID check, live prices with a price lock, and a marketplace with one cart per gallery.",
+    metrics: [
+      ["4", "access levels"],
+      ["~120", "mobile screens"],
+      ["20+", "products researched"],
     ],
-    results: [
-      ["10", "45-minute interviews across two user groups"],
-      ["90%", "of participants struggled with manual searches"],
-      ["3–5 → 1", "auction tools consolidated into one hub"],
-      ["5", "patterns that set the feature priorities"],
-    ],
-    accent: "#F5F590",
+    tags: ["Fintech", "Mobile", "Marketplace"],
+    image: "/projects/gold/gold-hero.webp",
   },
 ];
 

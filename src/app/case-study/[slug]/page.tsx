@@ -20,6 +20,6 @@ export default function CaseStudyPage({ params }: { params: Promise<{ slug: stri
   // CarBazaar keeps its original page, with its own brand colour, illustrations and motion
   if (slug === "carbazaar") return <CarbazaarPage />;
 
-  if (slug !== "backed") notFound();
+  if (slug !== "backed" && slug !== "gold-investment") notFound();
   return <RichCaseStudy key={slug} slug={slug} />;
 }

@@ -783,43 +783,64 @@ table.ba td:first-child{color:var(--text);font-weight:500}
   <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
     <div class="w">
       <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
-      <p class="mono muted" style="font-size:12px;margin:16px 0 12px">Case study · DeFi trading platform · 2026</p>
-      <h1 class="h-lg" style="max-width:900px">An AI-native design system for a DeFi trading platform</h1>
-      <p class="lead">I turned a live trading platform's Figma library into a coded design system, then taught the team's AI coding agents to use it, so design and shipped UI stopped drifting apart.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 12px"><p class="mono muted" style="font-size:12px;margin:0">Case study · DeFi trading platform · MORS · 2026</p><span class="live-pill"><i></i>Live · launched December 2026</span></div>
+      <h1 class="h-lg" style="max-width:980px">I turned a trading platform's Figma library into a coded design system, and taught AI agents to build with it</h1>
+      <p class="lead">Designs drifted on the way to production, and AI coding agents made it worse by writing UI from scratch. I mapped the design system to code, shipped the front-end myself, and wrote the rules that keep agents on the system.</p>
       <div class="facts-row">
-        <div><span>Role</span>Senior Product Designer, design system owner; I ship my own front-end</div>
+        <div><span>My role</span>Senior Product Designer and design-system owner; I ship my own front-end</div>
         <div><span>Team</span>3 designers, front-end and back-end engineers, a product owner</div>
-        <div><span>Timeline</span>February 2026 to present</div>
+        <div><span>Timeline</span>February 2026 – present</div>
         <div><span>Tools</span>Figma, Tokens Studio, Storybook, Claude Code, Codex, Figma MCP</div>
       </div>
-      <div class="results">
-        <div><b>131</b><span>pull requests I authored, merged</span></div>
+      <div class="slot" style="aspect-ratio:16/8;border-radius:24px;background:var(--slot-a)">Hero: a shipped trading screen next to its Storybook components</div>
+    </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="summary" data-spec="case.tldr · 3 col + results">
+    <div class="w">
+      <p class="tag" style="margin:0 0 16px">The short version</p>
+      <div class="tldr">
+        <div><small>Problem</small><p>Every screen went from Figma to a developer and came back slightly different. AI agents wrote code faster, but with generic styling and hand-made versions of components we already had.</p></div>
+        <div><small>What I did</small><p>Mapped Figma tokens and components to code with Storybook as the shared reference, built the missing parts, designed and shipped the liquidity pools myself, and wrote an agent skill with guardrails.</p></div>
+        <div><small>Outcome</small><p>Design and shipped UI now come from the same parts, whether a person or an agent writes the code. Component handoff fell from about 2 weeks to 1–2 days, and the product launched in December 2026.</p></div>
+      </div>
+      <div class="results" style="margin-top:20px">
+        <div><b>131</b><span>pull requests I wrote, merged</span></div>
         <div><b>~46 / 113</b><span>UI primitives that started from my work</span></div>
         <div><b>1–2 days</b><span>component handoff, down from about 2 weeks</span></div>
         <div><b>2 + 3</b><span>agent skills and guardrail rules</span></div>
       </div>
-      <div class="slot" style="margin-top:40px;aspect-ratio:16/8;border-radius:24px;background:var(--slot-a)">Hero: Storybook foundations and a shipped screen</div>
     </div>
   </section>
-  <section class="sec cs-sec" data-sec="problem" data-spec="case.problem · 1fr 2fr">
-    <div class="w two"><h2>The problem</h2><div>
-      <p>The product already existed when I joined, and its core trading features were live. What broke was the path from design to code.</p>
-      <p><b>Handoff drift.</b> I designed in Figma, a developer rebuilt it, and the shipped screen usually came out slightly different.</p>
-      <p><b>AI made it faster, not more consistent.</b> Coding agents wrote UI from scratch with generic styling. Where a screen needed an alert, they hand-rolled one instead of using the system's Alert.</p>
-      <p class="quote">How do we keep the speed of AI-written code without losing the design?</p>
+
+  <section class="sec cs-sec" data-sec="process" data-spec="case.process · 5 steps">
+    <div class="w"><h2 style="margin-bottom:8px">How I approached it</h2><p>Foundations first, so every later screen, and every agent, starts from the same parts.</p><div class="phases" data-phases="vibe"></div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="findings" data-spec="case.findings · audit">
+    <div class="w two"><h2>What I found</h2><div>
+      <p>The product was already live when I joined, and its core trading features worked. What broke was the path from design to code.</p>
+      <ul class="ticks warn">
+        <li><b>Handoff drift.</b> I designed in Figma, a developer rebuilt it, and the shipped screen came out slightly different each time.</li>
+        <li><b>Agents ignored the system.</b> Coding agents wrote UI from scratch. Where a screen needed an alert, they hand-rolled one instead of using the system's Alert.</li>
+        <li><b>Copies of the same thing.</b> The trading screen had three modals for closing positions, each built separately, with raw palette steps, leftover hex values and three copies of the loading dots.</li>
+      </ul>
+      <p class="quote" style="margin-top:24px">How do we keep the speed of AI-written code without losing the design?</p>
     </div></div>
   </section>
-  <section class="sec cs-sec" data-sec="decisions" data-spec="case.decisions · 4 cards">
-    <div class="w"><h2 style="margin-bottom:28px">Four decisions</h2>
-      <div class="decision"><div><small>01</small><h3>Map the design system to code before designing anything new</h3></div><div><p>I exported the Figma variables into the Tailwind config and CSS, matched every Figma component to a coded one, built the missing ones, and set up Storybook as the shared reference for designers, developers and agents.</p><p class="to"><b>Trade-off:</b> time on foundations instead of visible features, so every later screen starts from the same parts.</p></div></div>
-      <div class="decision"><div><small>02</small><h3>Ship the front-end myself, on top of the system</h3></div><div><p>I designed the liquidity pools from scratch and built their front-end with Claude Code and the Figma MCP, then wired in the APIs. Engineering reviews and merges my pull requests. Small layout and UX changes now happen directly in code.</p><p class="to"><b>Trade-off:</b> Figma stopped being the full record, so Storybook had to be complete and current.</p></div></div>
-      <div class="decision"><div><small>03</small><h3>Teach the AI agents the design system</h3></div><div><p>A UI implementation skill makes agents search for an existing component first, extend it, and only then create one, with theme tokens and standard loading, empty and error states. A catalog, a patterns page and three guardrail rules back it up.</p><p class="to"><b>Trade-off:</b> a strict check would have blocked the team on day one, so it is baselined: only new hand-rolled UI fails.</p></div></div>
-      <div class="decision"><div><small>04</small><h3>Let AI draft the release cards, keep people for approval</h3></div><div><p>Admins used to type each What's New card by hand. Now an agent reads the shipped pull request and proposes the whole card, including the media: text, video recorded from Storybook, or interactive scenes. Every field stays editable.</p><p class="to"><b>Trade-off:</b> a person still approves each card, because AI can't sign with a wallet, the client approves what users see, and feature flags decide release timing.</p></div></div>
-      <div class="slot" style="margin-top:24px;aspect-ratio:16/8;border-radius:24px;background:var(--slot-b)">Video: a What's New card, drafted from a PR, with its media</div>
-    </div>
+
+  <section class="sec cs-sec" data-sec="who" data-spec="case.audiences · 4 cards">
+    <div class="w"><h2 style="margin-bottom:12px">Who I designed for</h2><p>A design system has two kinds of users: the people who trade on the product, and everyone, human or AI, who builds it.</p>
+      <div class="quote-grid" data-audiences></div></div>
   </section>
+
+  <section class="sec cs-sec" data-sec="decisions" data-spec="case.decisions · 4 with screens">
+    <div class="w"><h2 style="margin-bottom:8px">Four design decisions</h2><p>Each one answers one of the problems above.</p>
+      <div data-vibedecisions></div></div>
+  </section>
+
   <section class="sec cs-sec" data-sec="before-after" data-spec="case.table · scrolls on mobile">
-    <div class="w"><h2>Before and after: three modals become one</h2><p style="margin-top:12px">The trading screen had three modals for closing positions, each built separately. I rebuilt them on one shell and the system's tokens.</p>
+    <div class="w"><h2>Before and after: three modals become one</h2><p style="margin-top:12px">The clearest example of the system at work: I rebuilt the three close-position modals on one shell and the system's tokens.</p>
       <div class="tbl-wrap"><table class="ba"><thead><tr><th>Aspect</th><th>Before</th><th>After</th></tr></thead><tbody>
         <tr><td>Structure</td><td>Three modals, each with its own width, padding, buttons and footer</td><td>One 520px shell with a pinned header and footer</td></tr>
         <tr><td>Colour</td><td>Raw palette steps and leftover hex values</td><td>Semantic tokens only</td></tr>
@@ -827,15 +848,34 @@ table.ba td:first-child{color:var(--text);font-weight:500}
         <tr><td>Fit</td><td>Close with the fee receipt was 629px tall</td><td>562px: fits a 1280×720 laptop without scrolling</td></tr>
         <tr><td>Safety and access</td><td>Different in each modal</td><td>44px touch targets; focus starts on Cancel, so Enter can't close positions by accident</td></tr>
       </tbody></table></div>
+      <div class="pair" style="margin-top:24px"><div class="slot" style="aspect-ratio:4/3;border-radius:20px;background:var(--slot-b)">Before: the three close modals</div><div class="slot" style="aspect-ratio:4/3;border-radius:20px;background:var(--slot-a)">After: one shell, system tokens</div></div>
     </div>
   </section>
+
+  <section class="sec cs-sec" data-sec="final-screens" data-spec="case.gallery · slots">
+    <div class="w"><h2 style="margin-bottom:24px">Final screens</h2>
+      <div class="gallery">
+        <div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-a)">Storybook: tokens and foundations</div>
+        <div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-c)">Liquidity pools: list</div>
+        <div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-c)">Liquidity pools: detail</div>
+        <div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-b)">What's New card in the product</div>
+      </div>
+      <div class="slot" style="margin-top:24px;aspect-ratio:16/8;border-radius:20px;background:var(--slot-b)">Video: a What's New card drafted from a merged PR, then approved</div>
+    </div>
+  </section>
+
   <section class="sec cs-sec" data-sec="outcome" data-spec="case.outcome · 2 col">
     <div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px">
-      <div><h2 style="margin-bottom:16px">Outcome</h2><p>Design and shipped UI now come from the same parts, whether a person or an agent writes the code. The product launched to its whitelist in December 2026.</p><p>Agents on Claude Code and Codex now find and reuse existing components, and new hand-rolled UI fails the check.</p></div>
-      <div><h2 style="margin-bottom:16px">What I learned</h2><p><b>AI amplifies whatever system it finds.</b> Without a coded design system, faster code meant faster drift.</p><p><b>Rules beat reminders.</b> A skill plus a failing check changed what agents built.</p><p><b>Keep people where trust is at stake.</b> Money, wallets and what users see stay with a person.</p></div>
+      <div><h2 style="margin-bottom:16px">Outcome</h2>
+        <p>Design and shipped UI now come from the same parts, whether a person or an agent writes the code. Component handoff fell from about 2 weeks to 1–2 days, and small layout and UX fixes now happen directly in code.</p>
+        <p>Agents on Claude Code and Codex find and reuse existing components, and new hand-rolled UI fails the check. The product launched in December 2026.</p></div>
+      <div><h2 style="margin-bottom:16px">What I learned</h2>
+        <p><b>AI amplifies whatever system it finds.</b> Without a coded design system, faster code meant faster drift.</p>
+        <p><b>Rules beat reminders.</b> A skill plus a failing check changed what agents built; documentation alone didn't.</p>
+        <p><b>Keep people where trust is at stake.</b> Money, wallets and what users see stay with a person.</p></div>
     </div>
   </section>
-  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-backed"><span class="mono muted" style="font-size:12px">Next case study</span><b>Backed: vault automation and governance →</b></a></div></section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-backed"><span class="mono muted" style="font-size:12px">Next case study</span><b>Backed: a powerful DeFi protocol, usable for experts and first-timers →</b></a></div></section>
   <slot-foot></slot-foot>
 </template>
 
@@ -1040,6 +1080,138 @@ table.ba td:first-child{color:var(--text);font-weight:500}
 </template>
 
 
+<template id="p-cs-gold">
+  <slot-nav></slot-nav>
+  <section class="sec page-hero" data-sec="hero" data-spec="case.hero">
+    <div class="w">
+      <a class="link-ar" href="#work" style="font-size:14px;color:var(--text-3)">← All work</a>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 12px"><p class="mono muted" style="font-size:12px;margin:0">Case study · Precious-metals investing · Freelance · 2026 · Confidential client</p><span class="live-pill" style="color:var(--warm);border-color:color-mix(in srgb,var(--warm) 45%,transparent)"><i style="background:var(--warm)"></i>In development</span></div>
+      <h1 class="h-lg" style="max-width:980px">A gold investment app where verification grows with the user, instead of blocking them at sign-up</h1>
+      <p class="lead">The client wanted a lot of personal data from every user up front. I designed the opposite: people explore first, and the app asks for each piece of information only when a feature needs it. As the only designer, I took the product from the PRD to high-fidelity UI across mobile, web and a gallery marketplace.</p>
+      <div class="facts-row">
+        <div><span>My role</span>Sole product designer, freelance, PRD to high-fidelity UI</div>
+        <div><span>Team</span>Product owner, tech lead, Flutter developer</div>
+        <div><span>Timeline</span>June – November 2026</div>
+        <div><span>Surfaces</span>iOS and Android app, web app, marketing site, seller and admin dashboards</div>
+      </div>
+      <figure class="shot"><img src="media/gold-hero.webp" alt="Buy-gold screen on web next to the mobile home screen" loading="lazy"><figcaption>Brand and client name removed; prices shown in USD</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="summary" data-spec="case.tldr · 3 col + results">
+    <div class="w">
+      <p class="tag" style="margin:0 0 16px">The short version</p>
+      <div class="tldr">
+        <div><small>Problem</small><p>The client wanted every user's personal data at sign-up. First-time investors don't trust a long form before they've seen the product, and a later marketplace for jewellery galleries had to keep every seller's order apart.</p></div>
+        <div><small>What I did</small><p>Turned the client’s PRD into a feature inventory, IA, screen inventory and 28 user flows, then designed progressive verification, an AI-assisted ID check, a price lock and per-gallery carts, from wireframes to high-fidelity UI.</p></div>
+        <div><small>Outcome</small><p>About 120 high-fidelity app screens in light and dark, web and dashboard designs, a connected design system with icon and chart libraries, and a clickable prototype. The product is in development.</p></div>
+      </div>
+      <div class="results" style="margin-top:20px">
+        <div><b>238</b><span>features and rules mapped from the PRD</span></div>
+        <div><b>132</b><span>screens planned in the screen inventory</span></div>
+        <div><b>28</b><span>user flows, every edge case before UI</span></div>
+        <div><b>4</b><span>access levels, from guest to address added</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="process" data-spec="case.process · 7 phases · lights + cursor border">
+    <div class="w"><h2 style="margin-bottom:12px">Design process</h2><p>As the only designer, I took the product from the client's PRD to handoff. Every phase was approved by the product owner before the next one started, and anything the PRD left open became a question, not an assumption.</p>
+      <div class="phases lit" data-phases="gold"></div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="research" data-spec="case.research · PRD + competitors + open questions">
+    <div class="w two"><h2>What research told me</h2><div>
+      <p><b>The PRD.</b> I read the client's PRD with Claude and turned it into a feature inventory on FigJam: 238 features and business rules, each tagged with the lowest access level it needs. That tagging is where progressive verification came from: most of the app needs no ID at all.</p>
+      <p><b>Investing apps.</b> I studied gold-investment and fintech apps, among them <b>GoldBroker, Revolut and Wise</b>, for how they show live prices, spreads and fees, and when they ask beginners to verify.</p>
+      <p><b>Marketplaces.</b> For the gallery marketplace I looked at <b>Chrono24, 1stDibs, Etsy, Amazon and Argos</b>: how they build trust for high-value items, handle pick-up and delivery, and split an order between sellers.</p>
+      <p style="margin-top:20px"><b>What this told me</b></p>
+      <ul class="ticks">
+        <li>Most features are safe to show before sign-up: prices, charts, learning and the gallery.</li>
+        <li>Identity checks belong at the first regulated action, not at the door.</li>
+        <li>Prices move while people decide, so the price has to hold still at the moment they pay.</li>
+        <li>Marketplace orders can never mix sellers, because each gallery is paid and fulfils on its own.</li>
+      </ul>
+      <p style="margin-top:28px"><b>Open questions I raised.</b> Where the PRD left a decision open, I logged it on the board with what it blocked, and designed around it instead of guessing:</p>
+      <div class="tbl-wrap" style="margin-top:12px"><table class="ba" data-goldoq></table></div>
+    </div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="who" data-spec="case.audiences · 5 cards">
+    <div class="w"><h2 style="margin-bottom:12px">Who I designed for</h2><p>One person moves through four stages, and two more groups keep the marketplace running. Each needs a different version of the product.</p>
+      <div class="quote-grid" data-goldaud></div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="access-levels" data-spec="case.table · permission matrix">
+    <div class="w"><h2 style="margin-bottom:12px">What each level unlocks</h2><p>The permission matrix I built from the feature inventory. Every locked action shows inline guidance to the next step, so a user always knows how to open it.</p>
+      <div class="tbl-wrap"><table class="ba" data-tiers></table></div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="structure" data-spec="case.ia · screen inventory bars">
+    <div class="w two"><h2>Structure</h2><div>
+      <p>I mapped the IA and sitemap for three surfaces: the app in <b>12 areas</b>, the marketing site in <b>13 pages</b> and the admin dashboard in <b>11 modules</b>, plus the gallery's customer, seller and admin parts. Anything out of MVP went to a Phase 2 parking lot on the same board, so nobody designed it by accident.</p>
+      <p>Then a screen inventory: every screen we would need, grouped by area, before any wireframe.</p>
+      <div class="obs inv" data-goldinv></div>
+    </div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="user-flows" data-spec="case.flows · carousel · 2 animated flows">
+    <div class="w"><div class="fc-head"><div><h2>User flows</h2><p>I mapped 28 flows on FigJam, 15 for the app and 13 for the gallery, with every retry, lockout and edge case, before designing a screen.</p></div>
+      <div class="fc-nav"><span class="mono" data-fc-count aria-live="polite">1 / 2</span><button type="button" data-fc="-1" aria-label="Previous flow" disabled>←</button><button type="button" data-fc="1" aria-label="Next flow">→</button></div></div>
+      <div class="fc" tabindex="0" role="group" aria-roledescription="carousel" aria-label="User flows">
+        <article class="fc-slide" aria-label="1 of 2: Verify, only when it's needed">
+          <div class="fc-copy"><span class="mono">Identity check</span><h3>Verify, only when it’s needed</h3><p>The check starts from the action that needs it, like tapping Buy, and ends by taking the user back to that action. A failed attempt explains why and shows how many tries are left. After three, there is a 24-hour wait; after five, a person reviews the account.</p><a class="btn btn-solid" href="https://www.figma.com/board/S3eUvJGhx37T18luGfGBV2/Docs--Copy-?node-id=41-587" target="_blank" rel="noopener">Explore more on FigJam <span class="ar">↗</span></a></div>
+          <div class="fc-stage" data-flow="goldkyc" role="img" aria-label="Verification flow: tap Buy, consent, photograph an ID, follow head movements, AI check. If it passes, the user is verified and goes back to the action. If not, a clear reason and the attempts left, then retry or wait 24 hours."></div>
+        </article>
+        <article class="fc-slide" aria-label="2 of 2: One cart per gallery">
+          <div class="fc-copy"><span class="mono">Gallery marketplace</span><h3>One cart per gallery</h3><p>Guests and registered users can browse everything, and are asked to sign up or verify only when they try to buy. Adding an item puts it in that gallery’s own cart, never mixed with another’s. Each cart has its own 24-hour timer, so a problem in one never blocks another.</p><a class="btn btn-solid" href="https://www.figma.com/board/S3eUvJGhx37T18luGfGBV2/Docs--Copy-?node-id=136-1486" target="_blank" rel="noopener">Explore more on FigJam <span class="ar">↗</span></a></div>
+          <div class="fc-stage" data-flow="goldcart" role="img" aria-label="Gallery flow: open a product, check access level, check stock, add to cart. If the gallery already has a cart the item joins it; if not, a new cart is created. Both lead to the carts hub with one card per gallery."></div>
+        </article>
+      </div>
+      <p style="margin-top:24px;max-width:none"><b>Wireframes first.</b> With the flows approved, Claude and the Figma MCP generated 14 batches of wireframes straight from our component libraries. I reviewed and fixed each batch, which left my time for the hard flows.</p>
+    </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="decisions" data-spec="case.decisions · 4 with screens">
+    <div class="w"><h2 style="margin-bottom:8px">Four design decisions</h2><p>The first and the third were the hardest problems in the project.</p>
+      <div data-golddecisions></div></div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="final-screens" data-spec="case.gallery · slots">
+    <div class="w"><h2 style="margin-bottom:24px">Final screens</h2>
+      <div class="gallery">
+        <figure class="shot"><img src="media/gold-screens-mobile.webp" alt="Mobile home, gallery and wallet screens" loading="lazy"><figcaption>Home, gallery and wallet</figcaption></figure>
+        <figure class="shot"><img src="media/gold-kyc-flow.webp" alt="Identity form, ID capture and face check" loading="lazy"><figcaption>Verification: details, ID, face</figcaption></figure>
+      </div>
+      <figure class="shot" style="margin-top:20px"><img src="media/gold-web-buy.webp" alt="Buy gold on the web app" loading="lazy"><figcaption>Buy gold on the web app, with the price locked for 30 seconds</figcaption></figure>
+      <div class="gallery" style="margin-top:20px">
+        <figure class="shot"><img src="media/gold-web-home.webp" alt="Web app home for a verified user" loading="lazy"><figcaption>Web home for a verified user: wallet, holdings and live prices</figcaption></figure>
+        <figure class="shot"><img src="media/gold-web-checkout.webp" alt="Checkout for one gallery's cart" loading="lazy"><figcaption>Checkout for one gallery: pick-up or delivery, paid separately</figcaption></figure>
+      </div>
+      <div class="pair" style="margin-top:56px;align-items:center">
+        <div><span class="tag">Prototype</span><h3 style="margin:12px 0 8px">From guest to first gold purchase</h3><p>A new user sees live prices, signs up, verifies their ID, browses the gallery while the check runs, then buys gold with the price locked. 16 screens, clickable end to end.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><a class="btn btn-solid" href="https://www.figma.com/proto/xxdnVgx0WMl8p7fbO9hBgN/Gold-investment-app--Portfolio-?node-id=1-3&amp;starting-point-node-id=1%3A3&amp;scaling=scale-down&amp;content-scaling=fixed" target="_blank" rel="noopener">View prototype <span class="ar">↗</span></a><a class="btn" href="https://www.figma.com/design/xxdnVgx0WMl8p7fbO9hBgN/Gold-investment-app--Portfolio-?node-id=1-2" target="_blank" rel="noopener">All screens in Figma <span class="ar">↗</span></a></div></div>
+        <div class="slot" style="aspect-ratio:9/16;max-width:320px;justify-self:center;width:100%;border-radius:28px;background:var(--slot-a)">Prototype video: guest to first purchase, 60–75 s</div>
+      </div>
+        </div>
+  </section>
+
+  <section class="sec cs-sec" data-sec="outcome" data-spec="case.outcome · 2 col">
+    <div class="w" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px">
+      <div><h2 style="margin-bottom:16px">Outcome</h2>
+        <p>I delivered the app, web and dashboard designs with a connected design system, icon library and chart library, and handed them to the developers with every state documented. The product is in development.</p>
+        <p><b>What I'd measure at launch:</b> how many guests register, how many registered users finish verification, where they drop out of the ID check, and how many gallery carts reach checkout.</p></div>
+      <div><h2 style="margin-bottom:16px">What I learned</h2>
+        <p><b>Ask at the moment of need.</b> The same questions feel reasonable when they unlock something the user wants right now.</p>
+        <p><b>Say no with a better option.</b> The client's up-front form was a real business need; progressive verification met it without losing users.</p>
+        <p><b>Design blocked work last.</b> Logging open questions with what they blocked let me keep moving on everything else, and the answers arrived before we got there.</p>
+        <p><b>AI speeds up the volume, not the decisions.</b> Claude read the PRD with me and drafted wireframes in batches; the structure and the hard calls stayed mine.</p></div>
+    </div>
+  </section>
+  <section class="sec" data-sec="next" data-spec="case.next"><div class="w"><a class="next-cs" href="#cs-vibe"><span class="mono muted" style="font-size:12px">Next case study</span><b>A coded design system that AI agents follow too →</b></a></div></section>
+  <slot-foot></slot-foot>
+</template>
+
 <!-- CASE STUDY: generic draft (filled from data) -->
 <template id="p-cs-draft">
   <slot-nav></slot-nav>
@@ -1167,19 +1339,16 @@ table.ba td:first-child{color:var(--text);font-weight:500}
 <script>
 // ---------- data ----------
 const CASES = [
-  { id:'cs-vibe', f:['fintech','system'], meta:'Design system · 2026 · in production', t:'An AI-native design system for a DeFi trading platform', d:'I mapped Figma to code, shipped the UI myself and taught the AI agents to build with the system.', m:[['131','PRs merged'],['~46','primitives built'],['1–2 days','component handoff']], tags:['Design systems','Claude Code','Storybook'], slot:'Storybook foundations and the What\'s New card', bg:'--slot-a' },
+  { id:'cs-vibe', f:['fintech','system'], meta:'Design system · DeFi trading · 2026 · live', t:'A coded design system for a DeFi trading platform, that AI agents follow too', d:'I mapped Figma to code, shipped the front-end myself and taught the AI agents to build with the system.', m:[['131','PRs merged'],['~46','primitives built'],['1–2 days','component handoff']], tags:['Design systems','Claude Code','Storybook'], slot:'Storybook foundations and the What\'s New card', bg:'--slot-a' },
   { id:'cs-backed', f:['fintech','system'], meta:'DeFi governance and vaults · 2024 – present', t:'Backed: a DeFi protocol experts respect and first-timers can use', d:'Vault automation, governance and rebasing yield, redesigned with simple defaults first and advanced controls one click away.', m:[['7 → 3','steps in core flows'],['40%','faster shipping'],['5','user segments']], tags:['DeFi','Governance','Design system'], img:'media/backed-cover.webp', bg:'--slot-b' },
   { id:'cs-carbazaar', f:['enterprise'], meta:'B2B luxury car auctions · 2023', t:'CarBazaar: five auction sites replaced by one platform for luxury car dealers', d:'As the only designer, I took it from 10 interviews to a shipped product where dealers find, bid on and request cars in one place.', m:[['Shipped','used by dealers'],['3–5 → 1','auction sites replaced'],['Solo','designer, 6 weeks']], tags:['B2B','Marketplace','Research'], img:'media/cb-cover.webp', bg:'--slot-d' },
   { id:'cs-azki', f:['enterprise'], meta:'B2B2C insurance · 2022–2023', t:'Azki: three connected panels for selling insurance', d:'Admin, seller and back-office panels redesigned around how operators and sellers actually work.', m:[['20→60%','conversion'],['40→10%','user errors'],['70%','team adoption']], tags:['B2B2C','Research','Enterprise'], slot:'Seller and back-office panels', bg:'--slot-c' },
-  { id:'cs-gold', f:['fintech','system'], meta:'Precious-metals trading · 2026 · freelance', t:'A gold trading platform, from PRD to high-fidelity UI', d:'Trading, wallet, AI-assisted KYC, junior accounts and a marketplace for gold and jewelry galleries.', m:[['20+','products benchmarked'],['3','surfaces'],['0→1','design system']], tags:['Fintech','Mobile','Marketplace'], slot:'Mobile trading and KYC screens', bg:'--slot-d' },
+  { id:'cs-gold', f:['fintech','system'], meta:'Precious-metals investing · 2026 · freelance', t:'A gold investment app where verification grows with the user', d:'Progressive verification, an AI-assisted ID check, live prices with a price lock, and a marketplace with one cart per gallery.', m:[['4','access levels'],['~120','mobile screens'],['20+','products researched']], tags:['Fintech','Mobile','Marketplace'], slot:'Buy-gold screen and mobile home', bg:'--slot-d' },
 ];
 const DRAFTS = {
   'cs-azki': { meta:'Case study · B2B2C insurance · Max Holding · 2022–2023', title:'Azki: three connected panels for selling insurance', lead:'A B2B2C insurance platform with admin, seller and back-office interfaces, redesigned around how operators and sellers actually work.',
     facts:[['Role','Senior Product Designer, design lead for Azki'],['Company','Max Holding'],['Timeline','Nov 2022 – Sep 2023'],['Surfaces','Admin, seller and back-office panels']], results:[['20→60%','sales conversion'],['40→10%','user errors'],['70%','of back-office teams off legacy workflows']],
     problem:'<p>[Where sellers and operators lost time or made errors across the three panels. Add one example screen or moment.]</p>', did:'<p>I led design across the admin, seller and back-office interfaces. [Two or three decisions with their trade-offs, and the research behind them: usability tests, personas, user flows.]</p>', outcome:'<p>Sales conversion rose from 20% to 60%, user errors fell from 40% to 10%, and 70% of back-office teams moved off legacy workflows. [How each was measured.]</p>', next:['cs-gold','A gold trading platform, from PRD to high-fidelity UI'] },
-  'cs-gold': { meta:'Case study · Precious-metals trading · Freelance · 2026 · Confidential', title:'A gold trading platform, from PRD to high-fidelity UI', lead:'Gold, silver and copper trading, a wallet and portfolio, AI-assisted KYC, junior accounts and a multi-seller marketplace for gold and jewelry galleries.',
-    facts:[['Role','Product Designer, freelance, end to end'],['Timeline','June – November 2026'],['Surfaces','iOS/Android app, web app, marketing site'],['Tools','Figma libraries, Claude with the Figma MCP']], results:[['20+','products in the competitive UX research'],['3','surfaces from one system'],['3','connected Figma libraries: system, icons, charts']],
-    problem:'<p>Buying high-value goods online needs trust at every step: verification, checkout, pickup and delivery. [Who the platform is for and what made this hard.]</p>', did:'<p>I ran competitive UX research across 20+ products, including Chrono24, 1stDibs, Etsy, Amazon and Argos, to shape trust, checkout, pickup and delivery patterns for high-value goods.</p><p>I took the work from a detailed PRD through information architecture, user flows and wireframes to high-fidelity UI. The design system, icon library and chart library are connected Figma libraries, and I used Claude with the Figma MCP to generate wireframes against them.</p><p>KYC uses progressive verification with AI assistance, and junior accounts let parents open accounts for children.</p>', outcome:'<p>[Where the project stands and what you would measure. Screens stay private unless the client agrees.]</p>', next:['cs-vibe','An AI-native design system for a DeFi trading platform'] },
 };
 
 const RICH = {
@@ -1196,6 +1365,23 @@ const RICH = {
   challenges:[['Crawling data consistency','Auction platforms use different formats, structures and update cycles. The gaps break dealer trust and cause missed auctions.'],['Validating dealers','Verifying dealers across borders needs an identity flow that balances security with onboarding speed.'],['Managing auction inventory','Keeping listings accurate and real-time across crawled sources, without duplicate or stale entries.'],['Validating purchases','Transparent purchase verification so buyers trust high-value transactions.']],
   obs:[[90,'of participants search several auction sites by hand','4/5 dealers · 5/5 admins'],[80,'of dealers can only reach a limited pool of cars','4/5 dealers'],[60,'of dealers have no way to ask for a specific car','3/5 dealers'],[50,'of participants can\u2019t fully trust vehicle history and pricing data','3/5 dealers · 2/5 admins'],[30,'of participants struggle to keep up with inventory and market changes','1/5 dealers · 2/5 admins']],
   quotes:[['I need one place to find the best deals, not ten.','Alexander Hoffman · senior manager, luxury dealership'],['I can\u2019t compete if I don\u2019t see the inventory first.','Sofia Marchetti · independent dealer, Milan'],['Keeping inventory accurate across crawled sources is a nightmare.','Marcus Weber · platform admin, auto auction group'],['Every unverified purchase is a liability for us.','Elena Petrov · operations lead, EU auto exchange']],
+  vibePhases:[['01','Audit','Compared shipped screens with Figma and found where code drifted from the design.'],['02','Map','Exported Figma variables into the Tailwind config and CSS, and matched every Figma component to a coded one.'],['03','Build','Built the missing primitives, set up Storybook, then designed and shipped the liquidity pools on top.'],['04','Teach','Wrote a UI implementation skill, a catalog, a patterns page and guardrail rules for coding agents.'],['05','Automate','Let AI draft the What\u2019s New release cards from merged pull requests, with a person approving each one.']],
+  audiences:[['Traders','Institutional traders and advanced retail users who need dense, fast, trustworthy screens.'],['Designers','Three designers who need Figma and code to stay the same thing.'],['Developers','Front-end engineers who review and merge UI, and need one reference to build from.'],['AI coding agents','Claude Code and Codex, which write much of the UI and need rules, not reminders.']],
+  vibeDecisions:[
+    ['01','Map the design system to code before designing anything new','Every handoff drifted, because Figma and code had no shared source.','I exported the Figma variables into the Tailwind config and CSS, matched every Figma component to a coded one, built the missing ones, and set up Storybook as the shared reference for designers, developers and agents.','Time on foundations instead of visible features, so that every later screen starts from the same parts.','slot:Storybook: foundations and components'],
+    ['02','Ship the front-end myself, on top of the system','Even with a shared system, every Figma-to-developer round trip added delay and small differences.','I designed the liquidity pools from scratch and built their front-end with Claude Code and the Figma MCP, then wired in the APIs. Engineering reviews and merges my pull requests, and small layout and UX changes now happen directly in code.','Figma stopped being the full record, so Storybook had to be complete and current.','slot:Liquidity pools, designed and built by me'],
+    ['03','Teach the AI agents the design system','Agents wrote UI from scratch and hand-rolled components the system already had.','A UI implementation skill makes agents search for an existing component first, extend it, and only then create one, with theme tokens and standard loading, empty and error states. A catalog, a patterns page and three guardrail rules back it up.','A strict check would have blocked the team on day one, so it is baselined: only new hand-rolled UI fails.','slot:The skill and the guardrail check in a pull request'],
+    ['04','Let AI draft the release cards, keep people for approval','Admins typed every What\u2019s New card by hand.','An agent now reads each shipped pull request and proposes the whole card, including the media: text, video recorded from Storybook, or interactive scenes. Every field stays editable.','A person still approves each card: AI can\u2019t sign with a wallet, the client approves what users see, and feature flags decide release timing.','slot:A What\u2019s New card, drafted from a PR']],
+  goldPhases:[['01','PRD','Read the client\u2019s PRD with Claude and turned it into a feature inventory, each item tagged with the access level it needs.'],['02','Questions','Logged every gap as an open question with what it blocked, and got answers from the product owner.'],['03','Structure','IA and sitemap for the app, marketing site, admin and gallery, then a screen inventory of 132 screens.'],['04','Flows','28 user flows with retries, lockouts and edge cases, approved before any screen.'],['05','Wireframes','14 batches generated with Claude and the Figma MCP from our component libraries, reviewed and fixed by me.'],['06','High fidelity','A vertical slice in light and dark first, then about 120 mobile screens, web and dashboards.'],['07','Handoff','Connected design system, icon and chart libraries, and every state the developers need.']],
+  goldAud:[['Guests','Curious about gold. They want live prices, charts and something to learn from before they sign up.'],['Registered users','Have an account and a dashboard, and are deciding whether to invest. The app shows them the next step, not a wall.'],['Verified investors','Buy, sell and hold gold in the vault, move money in and out, and track their portfolio.'],['Galleries','Jewellery galleries list products, set pick-up and delivery, and fulfil orders from their own web portal.'],['Admins','Review IDs, approve sellers and listings, handle disputes and approve changes in pairs.']],
+  goldOQ:[['Can people ask for delivery of any amount, or only of set products like coins and bars?','The whole physical delivery flow','Designed delivery last. The answer, a fixed catalogue, came before we got there.'],['Is the fee built into the spread or shown on its own?','The purchase confirmation screen','Kept the fee as its own line, set by the admin, so either answer fits.'],['Is the admin dashboard built on a template or from scratch?','How deep the admin designs go','Mapped all 26 admin screens in the IA first, and left their depth for after the decision.'],['Does the platform run its own gold courier, or use a partner?','Gallery tracking and liability','Gave order, delivery, pick-up and payment their own separate statuses, so tracking works either way.']],
+  goldInv:[['Admin dashboard',26],['Marketing website',18],['Profile and support',16],['Identity checks',14],['Wallet',12],['Sign-up and sign-in',11],['Home and market',10],['Trade',10],['Physical delivery',10],['Shared overlays',5]],
+  goldDecisions:[
+    ['01','Verification that grows with the user','The client wanted all personal data at sign-up, but a long form before anything else drives beginners away.','Instead of one long KYC form, access depends on how much the user has completed. Guests see live prices and learn. Registered users get a dashboard. While their ID is being reviewed, users can use the rest of the app, but buying, selling and moving money stay locked. Fully verified users get everything, and a saved address unlocks physical delivery.','More states to design: every locked action needed inline guidance to the next step, and the profile had to show the review status in real time.','media/gold-d1.webp|A guest’s home screen, and the review screen after submitting ID'],
+    ['02','An ID check people can finish on their phone','Verification is where new users drop out, and it has to stop spoofing.','An AI-assisted check: the user picks a document, photographs it, then follows head movements in random order inside an oval guide, with a green tick for each one. Reading a short sentence aloud on video, the method shown here, stays as a fallback, and people who can\u2019t do either can upload a video.','Random gestures are harder to fake but less predictable for the user, so every gesture gets instant feedback and there are clear retry limits.','media/gold-d2.webp|ID capture with live checks, and the face check'],
+    ['03','One cart per gallery, and make that feel normal','When the shop became a marketplace, each gallery needed its own checkout, so one order could never mix two sellers.','A carts hub groups items by gallery, and each gallery\u2019s cart checks out on its own. Items that sell out move to an Unavailable group instead of disappearing, and come back when restocked. I studied how big marketplaces split carts so the pattern would feel familiar.','A single payment across several galleries would be simpler for shoppers, so it is planned for later, not dropped.','media/gold-d3.webp|Carts hub grouped by gallery, and one gallery’s cart'],
+    ['04','Live prices you can trust at the moment you pay','Gold prices move constantly, and users fear paying more than the price they saw.','Prices refresh live. The price locks only on the confirmation step, with a visible countdown and a new quote when it runs out. Spread and fees appear before the user commits, and they choose vault storage or physical delivery up front.','A countdown adds pressure, so it is short, clearly labelled, and a new quote comes automatically instead of an error.','media/gold-d4.webp|Buy gold on web: price lock, fee and storage choice']],
+  tiers:{cols:['Guest','Registered','Verified','Address added'],rows:[['Live prices, charts, learning',[1,1,1,1]],['Help and FAQ',[1,1,1,1]],['Personal dashboard, notifications, support tickets',[0,1,1,1]],['View the trading room',[0,1,1,1]],['Buy and sell gold, silver and copper',[0,0,1,1]],['Wallet: deposit and withdraw',[0,0,1,1]],['Portfolio and saved addresses',[0,0,1,1]],['Request physical delivery',[0,0,0,1]]]},
   cbDecisions:[
     ['01','Bring every auction into one feed','9 of the 10 people I interviewed searched several auction sites by hand.','A crawler pulls listings from external auction sites and creates auctions automatically. Dealers browse them all in one list, with one set of filters for model, fuel, body, gearbox, doors and mileage.','Crawled data comes in different shapes, so the admin side has tools to catch duplicates and stale listings before dealers see them.','media/cb-auctions.webp','Auctions list with unified search and filters'],
     ['02','Let dealers ask for the car they need','3 of 5 dealers had no way to ask for a specific car.','Dealers submit a request for a specific car. Requests feed future auctions, and each one has a status the dealer can check at any time, so there are no more phone calls or spreadsheets.','A request doesn\u2019t guarantee a car, so the statuses had to set honest expectations at each stage.','media/cb-g-new-car.webp','Requesting a new car'],
@@ -1210,6 +1396,14 @@ const RICH = {
 };
 // ---------- animated flows: nodes [kind,class,x,y,w,h,lines], edges [points], labels [x,y,text,anchor] ----------
 const FLOWS = {
+  goldkyc:{ h:880, stages:[],
+    n:[['c','dot',320,30,30,0,['Start']],['r','',320,112,200,52,['Tap Buy, or open','the verification center']],['r','',320,200,170,52,['Consent to the','biometric check']],['r','no',530,200,140,52,['Back to where','they were']],['r','',320,290,170,52,['Choose an ID','and photograph it']],['r','',320,384,190,70,['Follow head','movements in','random order']],['r','',320,476,190,52,['AI checks document,','face and liveness']],['d','q',320,590,62,0,['Passed?']],['r','ok',320,716,140,46,['Verified']],['c','done',320,816,34,0,['Resume']],['r','',110,590,150,66,['Clear reason,','tries left']],['d','q',110,716,62,0,['Tries','left?']],['r','no',110,830,150,46,['Wait 24 hours']]],
+    e:[[320,60,320,86],[320,138,320,174],[405,200,460,200],[320,226,320,264],[320,316,320,349],[320,419,320,450],[320,502,320,528],[320,652,320,693],[320,739,320,782],[258,590,185,590],[110,623,110,654],[48,716,20,716,20,290,235,290],[110,778,110,807]],
+    l:[[432,190,'Decline','middle'],[330,676,'Yes','start'],[222,580,'No','middle'],[30,520,'Yes','start'],[120,794,'No','start']] },
+  goldcart:{ h:860, stages:[],
+    n:[['c','dot',320,30,30,0,['Start']],['r','',320,112,200,52,['Open a product','from any gallery']],['d','q',320,226,62,0,['Access','level?']],['r','',110,226,150,66,['Guest:','sign up first']],['r','',530,226,150,66,['Registered:','verify ID first']],['d','q',320,370,62,0,['In','stock?']],['r','no',530,370,150,52,['Notify me when','it\u2019s back']],['r','',320,480,170,44,['Add to cart']],['d','q',320,590,62,0,['Cart for this','gallery?']],['r','',110,700,160,52,['Start a new cart','for this gallery']],['r','',530,700,160,52,['Add to its','existing cart']],['r','ok',320,810,210,52,['Carts hub: one','card per gallery']]],
+    e:[[320,60,320,86],[320,138,320,164],[258,226,185,226],[382,226,455,226],[320,288,320,308],[382,370,455,370],[320,432,320,458],[320,502,320,528],[258,590,110,590,110,674],[382,590,530,590,530,674],[110,726,110,810,215,810],[530,726,530,810,425,810]],
+    l:[[222,216,'Guest','middle'],[418,216,'Registered','middle'],[330,300,'Verified','start'],[418,360,'No','middle'],[330,446,'Yes','start'],[200,580,'No','middle'],[450,580,'Yes','middle']] },
   gov:{ h:836, merge:[10,11,12,13,14],
     stages:[[40,'Proposal created','1–2 days'],[150,'Temp-check','1–2 weeks'],[275,'BIP','1–3 days'],[470,'Voting active','3–10 days'],[578,'Voting ends',''],[684,'Timelock','3.5 days']],
     n:[['r','',245,46,140,52,['Review']],['r','',245,156,140,52,['Off-chain vote']],['r','',245,281,140,66,['Review']],['r','ok',245,374,140,44,['Approved']],['r','no',450,298,120,44,['Rejected']],['r','',245,476,140,52,['Active']],['r','ok',245,584,140,44,['Success']],['r','no',450,584,120,44,['Defeated']],['r','',245,690,140,52,['Queued']],['r','done',245,798,140,52,['Executed']],['r','',460,798,150,52,['Canceled']]],
@@ -1270,6 +1464,15 @@ function fillRich(root){
   set('[data-cards="features"]', RICH.features.map(([t,d]) => `<div><b>${t}</b><p>${d}</p></div>`).join(''));
   set('[data-obs]', RICH.obs.map(([p,t,g]) => `<div><b>${p}%</b><div><span>${t}</span><div class="bar-o"><i style="width:${p}%"></i></div><small>${g}</small></div></div>`).join(''));
   set('[data-quotes]', RICH.quotes.map(([qq,w]) => `<div><q>${qq}</q><span>${w}</span></div>`).join(''));
+  set('[data-phases="vibe"]', RICH.vibePhases.map(([n,t,d]) => `<div><small>${n}</small><b>${t}</b><p>${d}</p></div>`).join(''));
+  set('[data-audiences]', RICH.audiences.map(([t,d]) => `<div><b class="need">${t}</b><span>${d}</span></div>`).join(''));
+  set('[data-vibedecisions]', RICH.vibeDecisions.map(([n,t,why,what,trade,img]) => `<article class="dec2"><div class="dec2-txt"><small>${n}</small><h3>${t}</h3><p class="why"><b>Why:</b> ${why}</p><p>${what}</p><p class="to"><b>Trade-off:</b> ${trade}</p></div><div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-a)">${img.slice(5)}</div></article>`).join(''));
+  set('[data-phases="gold"]', RICH.goldPhases.map(([n,t,d]) => `<div><small>${n}</small><b>${t}</b><p>${d}</p></div>`).join(''));
+  set('[data-goldaud]', RICH.goldAud.map(([t,d]) => `<div><b class="need">${t}</b><span>${d}</span></div>`).join(''));
+  set('[data-goldoq]', `<thead><tr><th>Open question</th><th>What it blocked</th><th>How I handled it</th></tr></thead><tbody>${RICH.goldOQ.map(([q,b,h]) => `<tr><td>${q}</td><td>${b}</td><td>${h}</td></tr>`).join('')}</tbody>`);
+  set('[data-goldinv]', RICH.goldInv.map(([t,n]) => `<div><b>${n}</b><div><span>${t}</span><div class="bar-o"><i style="width:${Math.round(n/26*100)}%"></i></div></div></div>`).join(''));
+  set('[data-golddecisions]', RICH.goldDecisions.map(([n,t,why,what,trade,img]) => `<article class="dec2"><div class="dec2-txt"><small>${n}</small><h3>${t}</h3><p class="why"><b>Why:</b> ${why}</p><p>${what}</p><p class="to"><b>Trade-off:</b> ${trade}</p></div>${img.startsWith('media/') ? `<figure class="shot"><img src="${img.split('|')[0]}" alt="${img.split('|')[1]}" loading="lazy"><figcaption>${img.split('|')[1]}</figcaption></figure>` : `<div class="slot" style="aspect-ratio:16/10;border-radius:20px;background:var(--slot-d)">${img}</div>`}</article>`).join(''));
+  set('[data-tiers]', `<thead><tr><th>Feature</th>${RICH.tiers.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${RICH.tiers.rows.map(([f,v]) => `<tr><td>${f}</td>${v.map(x => x ? '<td><span class="yes">Yes</span></td>' : '<td><span class="no">Locked</span></td>').join('')}</tr>`).join('')}</tbody>`);
   set('[data-cbdecisions]', RICH.cbDecisions.map(([n,t,why,what,trade,img,cap]) => `<article class="dec2"><div class="dec2-txt"><small>${n}</small><h3>${t}</h3><p class="why"><b>Why:</b> ${why}</p><p>${what}</p><p class="to"><b>Trade-off:</b> ${trade}</p></div><figure class="shot"><img src="${img}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure></article>`).join(''));
   set('[data-list="goals"]', RICH.goals.map(x=>`<li>${x}</li>`).join(''));
   set('[data-list="pains"]', RICH.pains.map(x=>`<li>${x}</li>`).join(''));
@@ -1318,11 +1521,11 @@ const PAGES = {
   work:{t:'Work', url:'/work', d:'All case studies with a filter, plus a short list of earlier projects.'},
   about:{t:'About', url:'/about', d:'Bio, experience (from the live site) and how I work.'},
   contact:{t:'Contact', url:'/contact', d:'Every way to reach me, with the CV download.'},
-  'cs-vibe':{t:'AI-native design system', url:'/work/design-system', d:'The full case study, from the Doc. Picture and video slots are where your screenshots and recordings go. The product stays unnamed.'},
+  'cs-vibe':{t:'AI-native design system', url:'/work/design-system', d:'In the same template as CarBazaar: outcome first, a 20-second summary, numbers, what I found, four decisions with trade-offs, the modal before and after, and learnings. The product stays unnamed. Dashed slots are for your screenshots and videos.'},
   'cs-backed':{t:'Backed', url:'/work/backed', d:'Everything from the live site: research with five segments, feature priorities, the governance analysis, flows, design system and the four screen recordings.'},
   'cs-carbazaar':{t:'CarBazaar', url:'/work/carbazaar', d:'Rewritten for recruiters: outcome first, a 20-second summary, the research findings, four design decisions with their screens and trade-offs, then the final screens and what I learned. No invented numbers.'},
   'cs-azki':{t:'Azki', url:'/work/azki', d:'Draft built from the CV: role, timeline and the three results are in; the problem, decisions and measurement are marked in [brackets].'},
-  'cs-gold':{t:'Gold trading platform', url:'/work/gold-trading', d:'Draft built from the CV: research, process and scope are in; problem framing and outcome are marked in [brackets].'},
+  'cs-gold':{t:'Gold investment app', url:'/work/gold-investment', d:'Full case study in the same steps as CarBazaar and Backed: PRD and competitor research, open questions, access levels, IA and screen inventory, two animated user flows, four decisions, final screens and a clickable Figma prototype (guest to first purchase).'},
   system:{t:'Tokens and components', url:'/system', d:'The parts every page uses, in both themes: the handoff for Claude Code in the ClaudeCV repo.'},
 };
 const ORDER = GROUPS.flatMap(g => g[2]);
